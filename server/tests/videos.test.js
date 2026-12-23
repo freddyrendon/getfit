@@ -29,6 +29,18 @@ describe("searchVideo", () => {
 		expect(await searchVideo("x", { apiKey: "k", fetch: async () => json(200, { items: [] }) })).toBeNull();
 	});
 
+	it("treats 429 Too Many Requests and a 403 rate limit as out of quota", async () => {
+		const tooMany = json(429, { error: { code: 429, errors: [{ reason: "rateLimitExceeded" }] } });
+		await expect(searchVideo("x", { apiKey: "k", fetch: async () => tooMany })).rejects.toBeInstanceOf(QuotaExceededError);
+		const rate403 = json(403, { error: { code: 403, errors: [{ reason: "rateLimitExceeded" }] } });
+		await expect(searchVideo("x", { apiKey: "k", fetch: async () => rate403 })).rejects.toBeInstanceOf(QuotaExceededError);
+	});
+
+	it("still reports a bad key as an error, not as quota", async () => {
+		const badKey = json(400, { error: { code: 400, errors: [{ reason: "keyInvalid" }] } });
+		await expect(searchVideo("x", { apiKey: "k", fetch: async () => badKey })).rejects.not.toBeInstanceOf(QuotaExceededError);
+	});
+
 	it("throws QuotaExceededError when the daily quota is used up", async () => {
 		await expect(searchVideo("x", { apiKey: "k", fetch: async () => quota() })).rejects.toBeInstanceOf(QuotaExceededError);
 	});
