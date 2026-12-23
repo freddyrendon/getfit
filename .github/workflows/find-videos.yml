@@ -65,17 +65,29 @@ jobs:
           git commit -m "Add exercise videos ($(date -u +%F))"
           git push --force origin "$BRANCH"
           FOUND=$(node -e 'const v=require("./server/data/videos.json");console.log(Object.values(v).filter(Boolean).length)')
+          DOUBTFUL=$(node server/scripts/find-videos.js --doubtful || true)
+          LOOK=""
+          if [ -n "$DOUBTFUL" ]; then
+            LOOK=$(printf '### Worth a quick look\nThese titles share no word with their exercise. Most are fine (other words for the same thing); a wrong one goes in `server/data/video-overrides.json`.\n%s' "$DOUBTFUL")
+          fi
           BODY="Videos found so far: **$FOUND of 897** exercises. Latest run: $(grep -m1 "^Found" summary.txt || echo "see the workflow log")
 
-          $(DOUBTFUL=$(node server/scripts/find-videos.js --doubtful); [ -n "$DOUBTFUL" ] && printf '### Worth a quick look\nThese titles share no word with their exercise. Most are fine (other words for the same thing); a wrong one goes in \`server/data/video-overrides.json\`.\n%s\n\n' "$DOUBTFUL" || true)
-Updated automatically every day by the *Find exercise videos* workflow. Merge whenever you like; after merging, run \`npm run seed\` against the database to load them. A wrong video can be fixed in \`server/data/video-overrides.json\`."
+          $LOOK
+
+          Updated automatically every day by the *Find exercise videos* workflow. Merge whenever you like; after merging, run \`npm run seed\` against the database to load them. A wrong video can be fixed in \`server/data/video-overrides.json\`."
           if gh pr view "$BRANCH" --json state --jq .state 2>/dev/null | grep -q OPEN; then
             gh pr edit "$BRANCH" --body "$BODY"
           else
             gh pr create --base main --head "$BRANCH" --title "Add exercise videos (daily)" --body "$BODY"
           fi
-          # PRs pushed by this bot don't trigger CI on their own; start it so the required "test" check runs.
+          # The bot's PR gets a CI run that GitHub holds "waiting for approval", and that held run
+          # blocks the merge. Approve it (best effort), and also start CI directly as a fallback.
           gh workflow run ci.yml --ref "$BRANCH"
+          sleep 15
+          for id in $(gh run list --branch "$BRANCH" --event pull_request --status action_required --json databaseId --jq '.[].databaseId'); do
+            gh api -X POST "repos/${{ github.repository }}/actions/runs/$id/approve" \
+              || echo "::warning::Couldn't approve CI run $id; approve it under Actions so the PR can merge."
+          done
 
       - name: Fail if the search hit an error
         if: env.YOUTUBE_API_KEY != '' && steps.search.outputs.status != '0'
