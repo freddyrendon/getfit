@@ -41,6 +41,20 @@ describe("plan page", () => {
 		expect(deleted).toBe(true);
 	});
 
+	it("doesn't ask for the plan again after deleting it", async () => {
+		loggedIn();
+		const calls = [];
+		server.events.on("request:start", ({ request }) => calls.push(`${request.method} ${new URL(request.url).pathname}`));
+		server.use(http.delete(`/api/plans/${planDetail.id}`, () => new HttpResponse(null, { status: 204 })));
+		const { user } = renderWithProviders(<App />, { route: URL_ });
+		await user.click(await screen.findByRole("button", { name: "Delete" }));
+		await user.click(screen.getByRole("button", { name: "Tap again to delete" }));
+		await waitFor(() => expect(currentLocation()).toBe("/plans"));
+		await screen.findByRole("heading", { level: 1, name: "My plans" });
+		const after = calls.slice(calls.indexOf(`DELETE /api/plans/${planDetail.id}`) + 1);
+		expect(after).not.toContain(`GET /api/plans/${planDetail.id}`);
+	});
+
 	it("duplicates and opens the copy", async () => {
 		loggedIn();
 		const copy = { ...planDetail, id: "6b2b178d13d82d2a0c5b0002", title: "Copy of Push day" };

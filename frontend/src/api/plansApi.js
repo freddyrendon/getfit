@@ -23,7 +23,8 @@ export const plansApi = api.enhanceEndpoints({ addTagTypes: ["Plan"] }).injectEn
 		}),
 		deletePlan: build.mutation({
 			query: (id) => ({ url: `/plans/${encodeURIComponent(id)}`, method: "DELETE" }),
-			invalidatesTags: (_r, _e, id) => planTags(id),
+			// Only the list: invalidating the plan itself would refetch it (a 404) while its page is still open.
+			invalidatesTags: (_r, error) => (error ? [] : [{ type: "Plan", id: "LIST" }]),
 		}),
 		duplicatePlan: build.mutation({
 			query: (id) => ({ url: `/plans/${encodeURIComponent(id)}/duplicate`, method: "POST" }),
@@ -35,6 +36,7 @@ export const plansApi = api.enhanceEndpoints({ addTagTypes: ["Plan"] }).injectEn
 export const {
 	useGetPlansQuery,
 	useGetPlanQuery,
+	useLazyGetPlanQuery,
 	useCreatePlanMutation,
 	useUpdatePlanMutation,
 	useDeletePlanMutation,

@@ -16,6 +16,12 @@
 .nav :global(.button) {
 	white-space: nowrap;
 }
+@media (max-width: 480px) {
+	/* No room for the username next to the links on phones. */
+	.user {
+		display: none;
+	}
+}
 @media (max-width: 420px) {
 	.nav {
 		gap: var(--s1);

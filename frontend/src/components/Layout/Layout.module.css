@@ -59,6 +59,7 @@
 	padding: 0 var(--s2);
 	border-radius: 8px;
 	font-weight: 600;
+	white-space: nowrap;
 }
 .nav a:hover,
 .nav .active {
