@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
 
 import { useGetExerciseQuery } from "../api/exercisesApi.js";
+import AddToPlan from "../components/AddToPlan/AddToPlan.jsx";
 import ExerciseImage from "../components/ExerciseImage/ExerciseImage.jsx";
 import ExerciseVideo from "../components/ExerciseVideo/ExerciseVideo.jsx";
 import StatusMessage from "../components/StatusMessage/StatusMessage.jsx";
@@ -85,6 +86,8 @@ export default function ExerciseDetailPage() {
 				{exercise.equipment && <li>{label(exercise.equipment)}</li>}
 				<li>{label(exercise.category)}</li>
 			</ul>
+
+			<AddToPlan exercise={exercise} />
 
 			<div className={styles.layout}>
 				<div className={styles.media}>

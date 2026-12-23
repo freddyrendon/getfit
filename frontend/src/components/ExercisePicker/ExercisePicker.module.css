@@ -1,7 +1,7 @@
 .backdrop {
 	position: fixed;
 	inset: 0;
-	z-index: 20;
+	z-index: 100; /* above the sticky header */
 	background: rgb(0 0 0 / 0.6);
 	display: flex;
 	align-items: flex-end;
