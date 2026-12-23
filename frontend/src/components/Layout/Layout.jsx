@@ -1,5 +1,6 @@
 import { Link, NavLink } from "react-router";
 
+import AuthNav from "../AuthNav/AuthNav.jsx";
 import styles from "./Layout.module.css";
 
 export default function Layout({ children }) {
@@ -17,7 +18,9 @@ export default function Layout({ children }) {
 						Exercises
 					</NavLink>
 				</nav>
-				<div className={styles.auth} data-slot="auth" />
+				<div className={styles.auth}>
+					<AuthNav />
+				</div>
 			</header>
 			<main id="main" className={styles.main}>
 				{children}
