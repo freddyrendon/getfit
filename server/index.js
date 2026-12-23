@@ -10,7 +10,12 @@ const env = loadEnv();
 await mongoose.connect(env.mongodbUri);
 console.log("Connected to MongoDB");
 
-const app = createApp({ jwtSecret: env.jwtSecret, clientOrigin: env.clientOrigin });
+const app = createApp({
+	jwtSecret: env.jwtSecret,
+	clientOrigin: env.clientOrigin,
+	secureCookies: env.nodeEnv === "production",
+});
+if (env.nodeEnv === "production") app.set("trust proxy", 1);
 
 if (env.nodeEnv === "production") {
 	const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../frontend/dist");
