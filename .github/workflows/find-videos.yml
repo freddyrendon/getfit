@@ -67,7 +67,8 @@ jobs:
           FOUND=$(node -e 'const v=require("./server/data/videos.json");console.log(Object.values(v).filter(Boolean).length)')
           BODY="Videos found so far: **$FOUND of 897** exercises. Latest run: $(grep -m1 "^Found" summary.txt || echo "see the workflow log")
 
-          Updated automatically every day by the *Find exercise videos* workflow. Merge whenever you like; after merging, run \`npm run seed\` against the database to load them. A wrong video can be fixed in \`server/data/video-overrides.json\`."
+          $(DOUBTFUL=$(node server/scripts/find-videos.js --doubtful); [ -n "$DOUBTFUL" ] && printf '### Worth a quick look\nThese titles share no word with their exercise. Most are fine (other words for the same thing); a wrong one goes in \`server/data/video-overrides.json\`.\n%s\n\n' "$DOUBTFUL" || true)
+Updated automatically every day by the *Find exercise videos* workflow. Merge whenever you like; after merging, run \`npm run seed\` against the database to load them. A wrong video can be fixed in \`server/data/video-overrides.json\`."
           if gh pr view "$BRANCH" --json state --jq .state 2>/dev/null | grep -q OPEN; then
             gh pr edit "$BRANCH" --body "$BODY"
           else

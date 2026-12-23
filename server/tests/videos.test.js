@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, afterAll, afterEach } from "vitest";
 import request from "supertest";
 
 import { searchVideo, videoExists, QuotaExceededError } from "../videos/youtube.js";
-import { findVideos } from "../scripts/find-videos.js";
+import { doubtfulMatches, findVideos } from "../scripts/find-videos.js";
 import { seedExercises } from "../scripts/seed-exercises.js";
 import { createApp } from "../app.js";
 import Exercise from "../models/Exercise.js";
@@ -144,5 +144,40 @@ describe("videos in the database and API", () => {
 		expect(detail.body.video).toEqual(auto);
 		const list = await request(app).get("/api/exercises");
 		expect(list.body.items[0]).not.toHaveProperty("video");
+	});
+});
+
+describe("doubtfulMatches", () => {
+	const exercises = [
+		{ slug: "Wind_Sprints", name: "Wind Sprints" },
+		{ slug: "Barbell_Deadlift", name: "Barbell Deadlift" },
+		{ slug: "Barbell_Shrug", name: "Barbell Shrug" },
+		{ slug: "Bicycling", name: "Bicycling" },
+		{ slug: "Plank", name: "Plank" },
+		{ slug: "Fixed", name: "Fixed" },
+	];
+	const video = (title) => ({ youtubeId: "x", title, channel: "c" });
+
+	it("lists videos whose title shares no word with the exercise", () => {
+		const videos = {
+			Wind_Sprints: video("Hanging Knee Raises 💪"),
+			Barbell_Deadlift: video("How To Deadlift With Perfect Technique"),
+			Barbell_Shrug: video("Build Bigger Traps With This Barbell Shrug Tip"),
+			Bicycling: video("Bicycle Crunches #abs"),
+			Plank: null,
+			Fixed: video("Totally unrelated"),
+		};
+		const overrides = { Fixed: null };
+		expect(doubtfulMatches({ exercises, videos, overrides })).toEqual([
+			{ slug: "Bicycling", name: "Bicycling", title: "Bicycle Crunches #abs" },
+			{ slug: "Wind_Sprints", name: "Wind Sprints", title: "Hanging Knee Raises 💪" },
+		]);
+	});
+
+	it("doesn't count words like barbell or exercise as a match", () => {
+		const videos = { Barbell_Shrug: video("Barbell exercise for beginners") };
+		expect(doubtfulMatches({ exercises, videos, overrides: {} })).toEqual([
+			{ slug: "Barbell_Shrug", name: "Barbell Shrug", title: "Barbell exercise for beginners" },
+		]);
 	});
 });
