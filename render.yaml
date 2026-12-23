@@ -1,0 +1,24 @@
+# Render Blueprint: New → Blueprint → pick this repo. Render asks for MONGODB_URI
+# (from MongoDB Atlas) and generates JWT_SECRET itself; no secret lives in this file.
+services:
+  - type: web
+    name: getfit
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    autoDeploy: true
+    # NODE_ENV=production makes npm skip dev dependencies, but the website build needs Vite.
+    buildCommand: npm ci && npm ci --include=dev --prefix frontend && npm run build --prefix frontend
+    # Loading the exercise list first means every deploy (including the daily video PR) updates the videos.
+    startCommand: node server/scripts/seed-exercises.js && node server/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
