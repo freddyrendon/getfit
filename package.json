@@ -7,7 +7,7 @@
     "start": "node server/index.js",
     "test": "vitest run",
     "lint": "eslint server",
-    "seed": "node --env-file=.env server/scripts/seed-exercises.js",
+    "seed": "node --env-file-if-exists=.env server/scripts/seed-exercises.js",
     "find-videos": "node --env-file-if-exists=.env server/scripts/find-videos.js",
     "dev:web": "npm run dev --prefix frontend",
     "build": "npm ci --prefix frontend && npm run build --prefix frontend"
