@@ -24,10 +24,12 @@ export function toExerciseDoc(raw) {
 	};
 }
 
-export async function seedExercises(rawList) {
+// videos: found by `npm run find-videos`; overrides: hand fixes that win (null = no video).
+export async function seedExercises(rawList, { videos = {}, overrides = {} } = {}) {
 	const result = await Exercise.bulkWrite(
 		rawList.map((raw) => {
 			const doc = toExerciseDoc(raw);
+			doc.video = (doc.slug in overrides ? overrides[doc.slug] : videos[doc.slug]) ?? null;
 			return { updateOne: { filter: { slug: doc.slug }, update: { $set: doc }, upsert: true } };
 		}),
 	);
@@ -35,11 +37,13 @@ export async function seedExercises(rawList) {
 }
 
 // Run with: npm run seed
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 	const { mongodbUri } = loadEnv();
 	await mongoose.connect(mongodbUri);
 	const raw = JSON.parse(await readFile(DATA_FILE, "utf8"));
-	const { inserted, updated } = await seedExercises(raw);
+	const videos = JSON.parse(await readFile(new URL("../data/videos.json", import.meta.url), "utf8"));
+	const overrides = JSON.parse(await readFile(new URL("../data/video-overrides.json", import.meta.url), "utf8"));
+	const { inserted, updated } = await seedExercises(raw, { videos, overrides });
 	console.log(`Exercises: ${inserted} inserted, ${updated} updated, ${raw.length} total`);
 	await mongoose.disconnect();
 }
