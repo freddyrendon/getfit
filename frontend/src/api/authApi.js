@@ -4,13 +4,10 @@ const setMe = (user) => api.util.upsertQueryData("getMe", undefined, user);
 
 export const authApi = api.injectEndpoints({
 	endpoints: (build) => ({
-		// The logged-in user, or null when logged out (401 is not an error here).
+		// The logged-in user, or null when logged out.
 		getMe: build.query({
-			queryFn: async (_arg, _api, _extra, baseQuery) => {
-				const result = await baseQuery("/auth/me");
-				if (result.error) return result.error.status === 401 ? { data: null } : { error: result.error };
-				return { data: result.data.user };
-			},
+			query: () => "/auth/session",
+			transformResponse: (body) => body.user ?? null,
 			providesTags: ["Me"],
 		}),
 		login: build.mutation({

@@ -1,10 +1,11 @@
+import mongoose from "mongoose";
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import rateLimit from "express-rate-limit";
 
 import User from "../models/User.js";
-import { requireAuth, TOKEN_COOKIE } from "../middleware/auth.js";
+import { requireAuth, TOKEN_COOKIE, optionalAuth } from "../middleware/auth.js";
 import { registerSchema, loginSchema } from "../validation/auth.js";
 import { fieldErrors } from "../validation/errors.js";
 
@@ -75,6 +76,14 @@ export function authRouter({ jwtSecret, authRateLimit, secureCookies }) {
 		const user = await User.findById(req.user.id);
 		if (!user) return res.status(401).json({ error: "Not logged in" });
 		res.json({ user });
+	});
+
+	// Like /me, but logged out is a normal answer (200 { user: null }), so the
+	// frontend can check on every page load without a 401 in the browser console.
+	router.get("/session", optionalAuth(jwtSecret), async (req, res) => {
+		const id = req.user?.id;
+		const user = id && mongoose.isValidObjectId(id) ? await User.findById(id) : null;
+		res.json({ user: user ?? null });
 	});
 
 	return router;

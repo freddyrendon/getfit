@@ -7,7 +7,7 @@ import { renderWithProviders, currentLocation } from "../test/render.jsx";
 import { server } from "../test/server.js";
 import { userFixture } from "../test/fixtures.js";
 
-const loggedIn = () => server.use(http.get("/api/auth/me", () => HttpResponse.json({ user: userFixture })));
+const loggedIn = () => server.use(http.get("/api/auth/session", () => HttpResponse.json({ user: userFixture })));
 
 async function fillLogin(user, email = "freddy@example.com", password = "supersecret1") {
 	await user.type(screen.getByLabelText("Email"), email);
@@ -34,7 +34,7 @@ describe("header login state", () => {
 	});
 
 	it("still shows the logged-out header when the server can't be reached", async () => {
-		server.use(http.get("/api/auth/me", () => HttpResponse.error()));
+		server.use(http.get("/api/auth/session", () => HttpResponse.error()));
 		renderWithProviders(<App />);
 		expect(await screen.findByRole("link", { name: "Log in" })).toBeInTheDocument();
 	});
