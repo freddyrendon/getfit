@@ -1,6 +1,7 @@
 import { Route, Routes } from "react-router";
 
 import Layout from "./components/Layout/Layout.jsx";
+import ExerciseDetailPage from "./pages/ExerciseDetailPage.jsx";
 import ExercisesPage from "./pages/ExercisesPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
@@ -13,6 +14,7 @@ export default function App() {
 			<Routes>
 				<Route path="/" element={<HomePage />} />
 				<Route path="/exercises" element={<ExercisesPage />} />
+				<Route path="/exercises/:slug" element={<ExerciseDetailPage />} />
 				<Route path="/login" element={<LoginPage />} />
 				<Route path="/signup" element={<SignupPage />} />
 				<Route path="*" element={<NotFoundPage />} />
