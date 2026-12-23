@@ -8,8 +8,13 @@ export class QuotaExceededError extends Error {
 	}
 }
 
-const ENTITIES = { "&amp;": "&", "&#39;": "'", "&quot;": '"', "&lt;": "<", "&gt;": ">" };
-const decode = (text) => text.replace(/&(amp|#39|quot|lt|gt);/g, (m) => ENTITIES[m]);
+const NAMED = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">" };
+const decode = (text) =>
+	text.replace(/&(#x[0-9a-f]+|#\d+|amp|quot|apos|lt|gt);/gi, (m, code) => {
+		if (code[0] !== "#") return NAMED[code.toLowerCase()];
+		const n = code[1].toLowerCase() === "x" ? parseInt(code.slice(2), 16) : Number(code.slice(1));
+		return Number.isFinite(n) && n <= 0x10ffff ? String.fromCodePoint(n) : m;
+	});
 
 // One search costs 100 of the 10,000 free daily quota units.
 export async function searchVideo(name, { apiKey, fetch = globalThis.fetch }) {
@@ -37,10 +42,11 @@ export async function searchVideo(name, { apiKey, fetch = globalThis.fetch }) {
 }
 
 // Free check (no API key): false only when YouTube says the video is gone or private.
+// 403 is treated as "couldn't check" (YouTube may block a server), never as gone.
 export async function videoExists(youtubeId, { fetch = globalThis.fetch } = {}) {
 	const url = `${OEMBED_URL}?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${youtubeId}`)}&format=json`;
 	const res = await fetch(url);
 	if (res.ok) return true;
-	if ([400, 401, 403, 404].includes(res.status)) return false;
+	if ([400, 401, 404].includes(res.status)) return false;
 	throw new Error(`YouTube check failed with ${res.status}`);
 }

@@ -17,6 +17,10 @@ concurrency: find-videos
 jobs:
   find-videos:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        # Fail on errors anywhere in a pipe (bash -eo pipefail).
+        shell: bash
     env:
       YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
       GH_TOKEN: ${{ github.token }}
@@ -33,14 +37,7 @@ jobs:
 
       - name: Continue from the open videos PR, if any
         if: env.YOUTUBE_API_KEY != ''
-        run: |
-          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null; then
-            git fetch origin "$BRANCH"
-            git checkout -B "$BRANCH" FETCH_HEAD
-            git merge --no-edit origin/main || { git merge --abort; git checkout -B "$BRANCH" origin/main; }
-          else
-            git checkout -B "$BRANCH"
-          fi
+        run: .github/scripts/prepare-videos-branch.sh
 
       - uses: actions/setup-node@v4
         if: env.YOUTUBE_API_KEY != ''
@@ -52,20 +49,23 @@ jobs:
         run: npm ci
 
       - name: Search YouTube
+        id: search
         if: env.YOUTUBE_API_KEY != ''
-        run: npm run find-videos | tee summary.txt
+        # Save what was found even if the search failed part-way; fail the job at the end.
+        run: |
+          set +e
+          npm run --silent find-videos 2>&1 | tee summary.txt
+          echo "status=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
 
       - name: Open or update the PR
         if: env.YOUTUBE_API_KEY != ''
         run: |
           if git diff --quiet -- server/data/videos.json; then echo "No new videos today."; exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add server/data/videos.json
           git commit -m "Add exercise videos ($(date -u +%F))"
           git push --force origin "$BRANCH"
           FOUND=$(node -e 'const v=require("./server/data/videos.json");console.log(Object.values(v).filter(Boolean).length)')
-          BODY="Videos found so far: **$FOUND of 897** exercises. Latest run: $(head -1 summary.txt)
+          BODY="Videos found so far: **$FOUND of 897** exercises. Latest run: $(grep -m1 "^Found" summary.txt || echo "see the workflow log")
 
           Updated automatically every day by the *Find exercise videos* workflow. Merge whenever you like; after merging, run \`npm run seed\` against the database to load them. A wrong video can be fixed in \`server/data/video-overrides.json\`."
           if gh pr view "$BRANCH" --json state --jq .state 2>/dev/null | grep -q OPEN; then
@@ -75,3 +75,9 @@ jobs:
           fi
           # PRs pushed by this bot don't trigger CI on their own; start it so the required "test" check runs.
           gh workflow run ci.yml --ref "$BRANCH"
+
+      - name: Fail if the search hit an error
+        if: env.YOUTUBE_API_KEY != '' && steps.search.outputs.status != '0'
+        run: |
+          echo "::error::The YouTube search failed: $(grep -m1 'Stopped early' summary.txt || tail -1 summary.txt)"
+          exit 1
