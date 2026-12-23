@@ -107,4 +107,10 @@ describe("exercise API", () => {
 		expect(res.status).toBe(404);
 		expect(res.body).toEqual({ error: "Not found" });
 	});
+
+	it("treats empty filter and search params as not set", async () => {
+		const res = await request(app).get("/api/exercises?muscle=&equipment=&level=&category=&q=");
+		expect(res.status).toBe(200);
+		expect(res.body.total).toBe(897);
+	});
 });

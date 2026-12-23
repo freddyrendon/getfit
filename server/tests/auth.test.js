@@ -131,4 +131,23 @@ describe("auth", () => {
 		const res = await request(app).get("/api/users");
 		expect(res.status).toBe(404);
 	});
+
+	describe("missing fields", () => {
+		it("register with an empty body names each missing field", async () => {
+			const res = await request(app).post("/api/auth/register").send({});
+			expect(res.status).toBe(400);
+			expect(res.body.errors).toEqual({
+				username: "Username is required",
+				email: "Email is required",
+				password: "Password is required",
+			});
+		});
+
+		it("login with an empty body names each missing field", async () => {
+			const res = await request(app).post("/api/auth/login").send({});
+			expect(res.status).toBe(400);
+			expect(res.body.errors.email).toBe("Email is required");
+			expect(res.body.errors.password).toBe("Password is required");
+		});
+	});
 });
