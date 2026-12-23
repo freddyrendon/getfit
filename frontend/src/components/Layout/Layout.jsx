@@ -1,0 +1,37 @@
+import { Link, NavLink } from "react-router";
+
+import styles from "./Layout.module.css";
+
+export default function Layout({ children }) {
+	return (
+		<div className={styles.shell}>
+			<a className={styles.skip} href="#main">
+				Skip to content
+			</a>
+			<header className={styles.header}>
+				<Link to="/" className={styles.logo}>
+					GetFit
+				</Link>
+				<nav className={styles.nav} aria-label="Main">
+					<NavLink to="/exercises" className={({ isActive }) => (isActive ? styles.active : undefined)}>
+						Exercises
+					</NavLink>
+				</nav>
+				<div className={styles.auth} data-slot="auth" />
+			</header>
+			<main id="main" className={styles.main}>
+				{children}
+			</main>
+			<footer className={styles.footer}>
+				<p>
+					Built by Freddy Rendon, revamped from a 2022 App Academy team project.{" "}
+					<a href="https://github.com/freddyrendon/getfit">Source and credits</a>
+				</p>
+				<p>
+					Exercise data:{" "}
+					<a href="https://github.com/yuhonas/free-exercise-db">free-exercise-db</a> (public domain).
+				</p>
+			</footer>
+		</div>
+	);
+}
