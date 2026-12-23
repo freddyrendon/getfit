@@ -1,0 +1,77 @@
+import { readFile, writeFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+
+import { searchVideo, videoExists, QuotaExceededError } from "../videos/youtube.js";
+
+export const VIDEOS_FILE = new URL("../data/videos.json", import.meta.url);
+export const OVERRIDES_FILE = new URL("../data/video-overrides.json", import.meta.url);
+const EXERCISES_FILE = new URL("../data/exercises.json", import.meta.url);
+
+const sortKeys = (obj) => Object.fromEntries(Object.entries(obj).sort(([a], [b]) => (a < b ? -1 : 1)));
+export const readJson = async (file) => JSON.parse(await readFile(file, "utf8"));
+const writeVideos = (videos) => writeFile(VIDEOS_FILE, JSON.stringify(sortKeys(videos), null, 2) + "\n");
+
+// Searches YouTube for exercises that have no video yet, at most `limit` per run
+// (the free quota allows about 100 searches a day). Never loses what it already found.
+export async function findVideos({ exercises, videos, overrides, apiKey, fetch, limit = 95 }) {
+	const result = { ...videos };
+	const todo = exercises
+		.filter((e) => !(e.slug in videos) && !(e.slug in overrides))
+		.sort((a, b) => (a.name < b.name ? -1 : 1));
+	let found = 0;
+	let missing = 0;
+	let searched = 0;
+	let stoppedForQuota = false;
+	for (const exercise of todo.slice(0, limit)) {
+		try {
+			const video = await searchVideo(exercise.name, { apiKey, fetch });
+			result[exercise.slug] = video;
+			if (video) found++;
+			else missing++;
+			searched++;
+		} catch (error) {
+			if (!(error instanceof QuotaExceededError)) throw error;
+			stoppedForQuota = true;
+			break;
+		}
+	}
+	return { videos: result, found, missing, remaining: todo.length - searched, stoppedForQuota };
+}
+
+async function checkSaved() {
+	const videos = await readJson(VIDEOS_FILE);
+	let checked = 0;
+	let removed = 0;
+	for (const [slug, video] of Object.entries(videos)) {
+		if (!video) continue;
+		checked++;
+		if (!(await videoExists(video.youtubeId))) {
+			delete videos[slug];
+			removed++;
+		}
+	}
+	await writeVideos(videos);
+	console.log(`${checked} checked, ${removed} removed (they will be searched again).`);
+}
+
+async function main() {
+	if (process.argv.includes("--check")) return checkSaved();
+	const apiKey = process.env.YOUTUBE_API_KEY;
+	if (!apiKey) {
+		console.error("Missing YOUTUBE_API_KEY — see server/data/README.md");
+		process.exitCode = 1;
+		return;
+	}
+	const exercises = (await readJson(EXERCISES_FILE)).map((r) => ({ slug: r.id, name: r.name }));
+	const { videos, found, missing, remaining, stoppedForQuota } = await findVideos({
+		exercises,
+		videos: await readJson(VIDEOS_FILE),
+		overrides: await readJson(OVERRIDES_FILE),
+		apiKey,
+	});
+	await writeVideos(videos);
+	console.log(`Found ${found} videos (${missing} with no result). ${remaining} exercises left.`);
+	if (stoppedForQuota) console.log("Stopped early: today's YouTube quota is used up.");
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

@@ -1,5 +1,10 @@
 import mongoose from "mongoose";
 
+const VideoSchema = new mongoose.Schema(
+	{ youtubeId: { type: String, required: true }, title: String, channel: String },
+	{ _id: false },
+);
+
 const ExerciseSchema = new mongoose.Schema(
 	{
 		slug: { type: String, required: true, unique: true },
@@ -13,6 +18,7 @@ const ExerciseSchema = new mongoose.Schema(
 		mechanic: { type: String, default: null },
 		instructions: { type: [String], default: [] },
 		images: { type: [String], default: [] },
+		video: { type: VideoSchema, default: null },
 	},
 	{
 		toJSON: {
