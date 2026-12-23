@@ -1,7 +1,7 @@
-const Validator = require('validator');
-const validText = require('./valid-text');
+import Validator from "validator";
+import validText from "./valid-text.js";
 
-module.exports = function validateTweetInput(data){
+export default function validateTweetInput(data){
     let errors = {};
 
     data.text = validText(data.text) ? data.text : '';

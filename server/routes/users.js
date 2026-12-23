@@ -1,11 +1,10 @@
-const express = require("express");
+import express from "express";
 const router = express.Router();
-const User = require('../../models/User');
-const bcrypt = require('bcryptjs');
-const keys = require('../../config/keys')
-const jwt = require('jsonwebtoken')
-const validateRegisterInput = require('../../validations/register');
-const validateLoginInput = require('../../validations/login')
+import User from "../models/User.js";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import validateRegisterInput from "../validations/register.js";
+import validateLoginInput from "../validations/login.js";
 
 router.get("/test", (req, res) => res.json({ msg: "This is the users route" }));
 
@@ -51,7 +50,7 @@ router.post('/register', (req, res) => {
 
               jwt.sign(
                 payload,
-                keys.secretOrKey,
+                process.env.JWT_SECRET,
                 { expiresIn: 3600 },
                 (err, token) => {
                   res.json({
@@ -92,7 +91,7 @@ router.post('/login', (req, res) => {
               username: user.username, 
               email: user.email 
             };
-            jwt.sign(payload, keys.secretOrKey, { expiresIn: 3600 }, (err, token) => {
+            jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: 3600 }, (err, token) => {
               res.json({
                 success: true,
                 token: "Bearer " + token
@@ -107,4 +106,4 @@ router.post('/login', (req, res) => {
 
 
 
-module.exports = router;
+export default router;

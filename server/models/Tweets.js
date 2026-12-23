@@ -1,5 +1,4 @@
-const mongoose = require("mongoose");
-const { schema } = require("./User");
+import mongoose from "mongoose";
 const Schema = mongoose.Schema;
 
 const TweetSchema = new Schema({
@@ -41,4 +40,4 @@ const TweetSchema = new Schema({
 
 const Tweet = mongoose.model("tweet", TweetSchema);
 
-module.exports = Tweet;
+export default Tweet;

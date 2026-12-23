@@ -1,8 +1,6 @@
-const express = require("express");
+import express from "express";
 const router = express.Router();
-const Regimen = require("../../models/Regimens");
-const passport = require("passport");
-const Users = require("../../models/User");
+import Regimen from "../models/Regimens.js";
 
 router.get("/test", (req, res) => res.json({ msg: "This is the regimen route" }));
 // user_id
@@ -61,7 +59,7 @@ router.delete('/:id', (req, res) => {
             })
             return res.status(200).json({ deleted: "true" })
         })
-        .catch(err => res.status(404).json({ noregimenFound: "No regimen found with that ID" }))
+        .catch(() => res.status(404).json({ noregimenFound: "No regimen found with that ID" }))
 })
 
 
@@ -78,7 +76,7 @@ router.patch('/:id',
                 return regimen.save()
                     .then(regimen => res.json(regimen)).catch(err => console.log(err))
             })
-                .catch(err => res.status(404).json( { noRegimenFound: "No regimen found in the database with that ID"} ))
+                .catch(() => res.status(404).json( { noRegimenFound: "No regimen found in the database with that ID"} ))
 });
 
 // router.post('/like-regimen', (req, res) => {
@@ -113,4 +111,4 @@ router.patch('/:id',
 
 
 
-module.exports = router;
+export default router;

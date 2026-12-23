@@ -1,9 +1,7 @@
-const express = require("express");
+import express from "express";
 const router = express.Router();
-const passport = require("passport")
-const validateTweetInput = require("../../validations/tweet");
-const Tweet = require("../../models/Tweets");
-const Regimen = require("../../models/Regimens");
+import validateTweetInput from "../validations/tweet.js";
+import Tweet from "../models/Tweets.js";
 
 router.get("/test", (req, res) => {
     res.json({ msg: "This is the tweet route"});
@@ -27,7 +25,7 @@ router.get("/user/:user_id", (req, res) => {
 router.get("/regimen/:regimen_id", (req, res) => {
     Tweet.find({ regimen_id: req.params.regimen_id})
         .then(tweets => res.json(tweets))
-        .catch((err) => 
+        .catch(() => 
             res.status(404).json({ nocommentsfound: "No comments found for the specified regimen"})
         );
 });
@@ -72,10 +70,9 @@ router.patch("/:id", (req, res) => {
             tweet.regimenCreator_id = req.body.regimenCreator_id,
             tweet.regimenCreatorName = req.body.regimenCreatorName, 
             tweet.text = req.body.text
-    });
-
-    return tweet.save()
-    .then(tweet => res.json(tweet))
+            return tweet.save();
+        })
+        .then(tweet => res.json(tweet));
 });
 
 router.delete('/:id', (req, res) => {
@@ -87,8 +84,8 @@ router.delete('/:id', (req, res) => {
             })
             return res.status(200).json({ deleted: "true" })
         })
-        .catch(err => res.status(404).json({ noregimenFound: "No comment found with that ID" }))
+        .catch(() => res.status(404).json({ noregimenFound: "No comment found with that ID" }))
 });
 
 
-module.exports = router;
+export default router;

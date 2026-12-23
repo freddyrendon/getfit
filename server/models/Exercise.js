@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from "mongoose";
 const Schema = mongoose.Schema;
 
 const ExerciseSchema = new Schema({
@@ -48,4 +48,5 @@ const ExerciseSchema = new Schema({
     }
 });
 
-module.exports = Exercise = mongoose.model('exercises', ExerciseSchema);
+const Exercise = mongoose.model('exercises', ExerciseSchema);
+export default Exercise;

@@ -1,7 +1,7 @@
-const Validator = require('validator');
-const validText = require('./valid-text');
+import Validator from "validator";
+import validText from "./valid-text.js";
 
-module.exports = function validateRegisterInput(data) {
+export default function validateRegisterInput(data) {
     let errors = {};
 
     data.muscle = validText(data.muscle) ? data.muscle : '';
