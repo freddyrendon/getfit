@@ -29,4 +29,32 @@ describe("app basics", () => {
 		expect(res.status).toBe(500);
 		expect(res.body).toEqual({ error: "Something went wrong" });
 	});
+
+	it("malformed JSON is a 400, not a server error", async () => {
+		const res = await request(app).post("/api/health").set("Content-Type", "application/json").send('{"oops":');
+		expect(res.status).toBe(400);
+		expect(res.body).toEqual({ error: "Bad request" });
+	});
+
+	it("an oversized body is a 413", async () => {
+		const res = await request(app)
+			.post("/api/health")
+			.set("Content-Type", "application/json")
+			.send(JSON.stringify({ big: "x".repeat(200_000) }));
+		expect(res.status).toBe(413);
+		expect(res.body).toEqual({ error: "Request too large" });
+	});
+
+	it("a malformed URL is a 400", async () => {
+		const res = await request(app).get("/api/exercises/%E0%A4%A");
+		expect(res.status).toBe(400);
+		expect(res.body).toEqual({ error: "Bad request" });
+	});
+
+	it("old 2022 routes are no longer mounted", async () => {
+		for (const path of ["/api/regimens", "/api/likes", "/api/tweets"]) {
+			const res = await request(app).get(path);
+			expect(res.status).toBe(404);
+		}
+	});
 });

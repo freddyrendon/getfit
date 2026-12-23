@@ -6,6 +6,9 @@ export function loadEnv(env = process.env) {
 			throw new Error(`Missing required environment variable: ${name}`);
 		}
 	}
+	if (env.NODE_ENV === "production" && (env.JWT_SECRET.length < 32 || env.JWT_SECRET.startsWith("change-me"))) {
+		throw new Error("JWT_SECRET must be a random string of at least 32 characters in production");
+	}
 	return {
 		mongodbUri: env.MONGODB_URI,
 		jwtSecret: env.JWT_SECRET,
