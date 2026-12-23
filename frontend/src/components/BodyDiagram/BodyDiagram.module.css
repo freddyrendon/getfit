@@ -1,0 +1,72 @@
+.diagram {
+	display: grid;
+	gap: var(--s4);
+}
+.figures {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: var(--s2);
+	max-width: 440px;
+	margin: 0 auto;
+	width: 100%;
+}
+.figure {
+	width: 100%;
+	height: auto;
+	overflow: visible;
+}
+.silhouette path {
+	fill: var(--surface);
+	stroke: var(--border);
+	stroke-width: 1;
+}
+.region {
+	fill: var(--surface-2);
+	stroke: #3a4153;
+	stroke-width: 1.5;
+	cursor: pointer;
+	transition: fill 0.15s;
+}
+.region:hover {
+	fill: color-mix(in srgb, var(--accent) 45%, var(--surface-2));
+}
+.region:focus-visible {
+	outline: none;
+	stroke: var(--text);
+	stroke-width: 3;
+}
+.region[data-selected="true"] {
+	fill: var(--accent);
+	stroke: var(--accent-text);
+}
+.caption {
+	fill: var(--text-muted);
+	font-size: 14px;
+	font-weight: 600;
+}
+.list {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: var(--s2);
+}
+.chip {
+	min-height: var(--tap);
+	padding: 0 var(--s3);
+	border-radius: 999px;
+	border: 1px solid var(--border);
+	background: var(--surface);
+	cursor: pointer;
+}
+.chip:hover {
+	border-color: var(--accent);
+}
+.chip[aria-pressed="true"] {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: var(--accent-text);
+	font-weight: 600;
+}

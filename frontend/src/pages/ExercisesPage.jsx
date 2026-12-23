@@ -1,7 +1,8 @@
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { useSearchParams } from "react-router";
 
 import { useGetExerciseFiltersQuery, useGetExercisesQuery } from "../api/exercisesApi.js";
+import BodyDiagram from "../components/BodyDiagram/BodyDiagram.jsx";
 import ExerciseCard from "../components/ExerciseCard/ExerciseCard.jsx";
 import ExerciseFilters from "../components/ExerciseFilters/ExerciseFilters.jsx";
 import StatusMessage from "../components/StatusMessage/StatusMessage.jsx";
@@ -32,6 +33,10 @@ export default function ExercisesPage() {
 		[search, filters.data, setSearchParams],
 	);
 	const clear = () => setSearchParams(toSearchParams(EMPTY_PARAMS));
+	const [bodyOpen, setBodyOpen] = useState(false);
+	const bodyId = useId();
+	// Picking the selected muscle again clears it.
+	const pickMuscle = (muscle) => update({ muscle: muscle === params.muscle ? "" : muscle });
 
 	const data = list.data;
 	return (
@@ -44,6 +49,21 @@ export default function ExercisesPage() {
 				onClear={clear}
 				canClear={hasFilters(params)}
 			/>
+
+			<div className={styles.body}>
+				<button
+					type="button"
+					className="button"
+					aria-expanded={bodyOpen}
+					aria-controls={bodyId}
+					onClick={() => setBodyOpen((o) => !o)}
+				>
+					Pick on body
+				</button>
+				<div id={bodyId} className={styles.bodyPanel} hidden={!bodyOpen}>
+					<BodyDiagram selected={params.muscle} onSelect={pickMuscle} />
+				</div>
+			</div>
 
 			{list.isError ? (
 				<StatusMessage kind="error" title="Couldn't load exercises." onRetry={list.refetch}>
