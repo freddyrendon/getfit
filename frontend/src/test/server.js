@@ -1,9 +1,9 @@
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 
-import { exerciseDetails, filterFixtures, listPage } from "./fixtures.js";
+import { exerciseDetails, filterFixtures, listPage, planDetail, planListItem } from "./fixtures.js";
 
-// Default API: logged out, three exercises. Tests override per case with server.use(...).
+// Default API: logged out, three exercises, one plan. Tests override per case with server.use(...).
 export const defaultHandlers = [
 	http.get("/api/auth/session", () => HttpResponse.json({ user: null })),
 	http.get("/api/exercises/filters", () => HttpResponse.json(filterFixtures)),
@@ -12,6 +12,10 @@ export const defaultHandlers = [
 		const exercise = exerciseDetails.find((e) => e.slug === params.slug);
 		return exercise ? HttpResponse.json(exercise) : HttpResponse.json({ error: "Not found" }, { status: 404 });
 	}),
+	http.get("/api/plans", () => HttpResponse.json({ plans: [planListItem()] })),
+	http.get("/api/plans/:id", ({ params }) =>
+		params.id === planDetail.id ? HttpResponse.json(planDetail) : HttpResponse.json({ error: "Not found" }, { status: 404 }),
+	),
 ];
 
 export const server = setupServer(...defaultHandlers);

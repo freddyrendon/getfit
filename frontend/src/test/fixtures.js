@@ -147,3 +147,34 @@ export const listPage = (items = exerciseFixtures, { page = 1, limit = 24, total
 });
 
 export const userFixture = { id: "6b2b178d13d82d2a0c5b9980", username: "freddy", email: "freddy@example.com" };
+
+const summary = (e) => ({ slug: e.slug, name: e.name, image: e.images[0] ?? null, primaryMuscles: e.primaryMuscles, category: e.category });
+
+// A plan shaped like GET /api/plans/:id returns it.
+export const planDetail = {
+	id: "6b2b178d13d82d2a0c5b0001",
+	title: "Push day",
+	description: "Chest and arms",
+	isPublic: false,
+	owner: { id: userFixture.id, username: userFixture.username },
+	isOwner: true,
+	items: [
+		{ slug: "Barbell_Bench_Press_-_Medium_Grip", exercise: summary(exerciseDetails[1]), sets: 3, reps: 10, weight: 135, restSec: 90, notes: "Pause at the bottom" },
+		{ slug: "Barbell_Curl", exercise: summary(exerciseDetails[0]), sets: 3, reps: 12, weight: 0, restSec: 0, notes: "" },
+		{ slug: "Aqua_Jogging", exercise: summary(exerciseDetails[2]), sets: 1, durationSec: 600, weight: 0, restSec: 60, notes: "" },
+		{ slug: "Old_Exercise", exercise: null, sets: 2, reps: 8, weight: 20, restSec: 90, notes: "" },
+	],
+	copiedFrom: null,
+	createdAt: "2026-12-20T10:00:00.000Z",
+	updatedAt: "2026-12-21T10:00:00.000Z",
+};
+
+export const planListItem = (plan = planDetail) => ({
+	id: plan.id,
+	title: plan.title,
+	description: plan.description,
+	isPublic: plan.isPublic,
+	itemCount: plan.items.length,
+	images: plan.items.slice(0, 3).map((i) => i.exercise?.image).filter(Boolean),
+	updatedAt: plan.updatedAt,
+});
