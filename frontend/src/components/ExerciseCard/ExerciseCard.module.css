@@ -1,0 +1,49 @@
+.card {
+	display: flex;
+	flex-direction: column;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	overflow: hidden;
+	color: var(--text);
+	text-decoration: none;
+	transition: border-color 0.15s, transform 0.15s;
+}
+.card:hover {
+	border-color: var(--accent);
+	transform: translateY(-2px);
+}
+.body {
+	padding: var(--s3);
+	display: grid;
+	gap: var(--s2);
+}
+.name {
+	font-size: 1rem;
+	margin: 0;
+}
+.meta {
+	margin: 0;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: var(--s2);
+	color: var(--text-muted);
+	font-size: 0.875rem;
+}
+.badge {
+	border-radius: 999px;
+	padding: 2px var(--s2);
+	font-size: 0.75rem;
+	font-weight: 700;
+	background: var(--surface-2);
+}
+.beginner {
+	color: #86efac;
+}
+.intermediate {
+	color: #fcd34d;
+}
+.expert {
+	color: #fca5a5;
+}
