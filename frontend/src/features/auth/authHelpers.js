@@ -1,7 +1,18 @@
-// Only same-site paths are allowed after login ("/exercises", not "//evil.com" or "https://...").
+// Only same-site paths are allowed after login ("/exercises", not "//evil.com",
+// "https://...", or tricks browsers normalize into those like "/%09/evil.com" or "/\\evil").
+// Control characters (browsers strip tabs/newlines from URLs) and backslashes (read as "/").
+const isUnsafe = (text) => [...text].some((ch) => ch.charCodeAt(0) < 0x20 || ch.charCodeAt(0) === 0x7f || ch === "\\");
 export function safeNext(value) {
-	if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) return "/";
-	return value;
+	if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) return "/";
+	let decoded;
+	try {
+		decoded = decodeURIComponent(value);
+	} catch {
+		return "/";
+	}
+	if (isUnsafe(value) || isUnsafe(decoded) || decoded.startsWith("//")) return "/";
+	const base = "https://getfit.invalid";
+	return new URL(value, base).origin === base ? value : "/";
 }
 
 export const withNext = (path, next) => (next && next !== "/" ? `${path}?next=${encodeURIComponent(next)}` : path);

@@ -132,3 +132,17 @@ describe("log in", () => {
 		expect(await screen.findByRole("link", { name: "Create an account" })).toHaveAttribute("href", "/signup?next=%2Fexercises");
 	});
 });
+
+describe("log out failure", () => {
+	it("keeps you logged in and says so when logging out fails", async () => {
+		server.use(
+			http.get("/api/auth/session", () => HttpResponse.json({ user: userFixture })),
+			http.post("/api/auth/logout", () => HttpResponse.error()),
+		);
+		const { user } = renderWithProviders(<App />);
+		await user.click(await screen.findByRole("button", { name: "Log out" }));
+		expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't log out. Try again.");
+		expect(screen.getByText("freddy")).toBeInTheDocument();
+		expect(screen.queryByRole("link", { name: "Log in" })).toBeNull();
+	});
+});

@@ -6,7 +6,7 @@ import styles from "./AuthNav.module.css";
 
 export default function AuthNav() {
 	const { data: me, isLoading } = useGetMeQuery();
-	const [logout, { isLoading: loggingOut }] = useLogoutMutation();
+	const [logout, { isLoading: loggingOut, isError: logoutFailed }] = useLogoutMutation();
 	const location = useLocation();
 
 	if (isLoading) return null;
@@ -18,6 +18,11 @@ export default function AuthNav() {
 				<button type="button" className="button" onClick={() => logout()} disabled={loggingOut}>
 					Log out
 				</button>
+				{logoutFailed && (
+					<p role="alert" className={styles.toast}>
+						Couldn't log out. Try again.
+					</p>
+				)}
 			</div>
 		);
 	}

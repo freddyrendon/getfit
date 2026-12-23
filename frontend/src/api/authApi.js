@@ -26,9 +26,10 @@ export const authApi = api.injectEndpoints({
 		}),
 		logout: build.mutation({
 			query: () => ({ url: "/auth/logout", method: "POST" }),
+			// Only show "logged out" once the server has cleared the cookie.
 			onQueryStarted: async (_arg, { dispatch, queryFulfilled }) => {
-				await queryFulfilled.catch(() => {});
-				dispatch(setMe(null));
+				const ok = await queryFulfilled.then(() => true, () => false);
+				if (ok) dispatch(setMe(null));
 			},
 		}),
 	}),
