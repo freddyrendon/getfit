@@ -31,9 +31,11 @@ export async function searchVideo(name, { apiKey, fetch = globalThis.fetch }) {
 	});
 	const res = await fetch(url.href);
 	const body = await res.json().catch(() => ({}));
+	// Out of allowance for now (daily quota or a rate limit): stop and carry on tomorrow.
+	if (res.status === 429) throw new QuotaExceededError();
 	if (res.status === 403) {
 		const reason = body.error?.errors?.[0]?.reason;
-		if (reason === "quotaExceeded" || reason === "dailyLimitExceeded") throw new QuotaExceededError();
+		if (["quotaExceeded", "dailyLimitExceeded", "rateLimitExceeded", "userRateLimitExceeded"].includes(reason)) throw new QuotaExceededError();
 	}
 	if (!res.ok) throw new Error(`YouTube API error ${res.status}`);
 	const first = body.items?.[0];
