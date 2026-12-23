@@ -14,6 +14,7 @@ globalThis.Request = class extends NativeRequest {
 
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 afterEach(() => {
+	sessionStorage.clear();
 	cleanup();
 	server.resetHandlers();
 	server.events.removeAllListeners();

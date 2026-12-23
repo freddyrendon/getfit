@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useId, useMemo, useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 
 import { useCreatePlanMutation, useGetPlanQuery, useUpdatePlanMutation } from "../api/plansApi.js";
+import ConfirmButton from "../components/ConfirmButton/ConfirmButton.jsx";
 import ExercisePicker from "../components/ExercisePicker/ExercisePicker.jsx";
 import StatusMessage from "../components/StatusMessage/StatusMessage.jsx";
 import Stepper from "../components/Stepper/Stepper.jsx";
-import { emptyDraft, fromPlan, moveItem, newItem, toPayload, validateDraft } from "../features/plans/planDraft.js";
+import { clearDraft, loadDraft, saveDraft } from "../features/plans/draftStore.js";
+import { emptyDraft, fromPlan, moveItem, newItem, toPayload, validateDraft, withKeys } from "../features/plans/planDraft.js";
 import { formatRest } from "../features/plans/planFormat.js";
 import styles from "./PlanEditorPage.module.css";
 
@@ -107,9 +109,11 @@ function ItemRow({ item, index, count, errors, onChange, onMove, onRemove }) {
 	);
 }
 
-function PlanForm({ initial, planId }) {
+// `initial` is the saved plan (what "unchanged" means); `start` may be restored work.
+function PlanForm({ initial, start = initial, restored = false, planId, base = null }) {
 	const navigate = useNavigate();
-	const [draft, setDraft] = useState(initial);
+	const [draft, setDraft] = useState(start);
+	const [showRestored, setShowRestored] = useState(restored);
 	const [errors, setErrors] = useState({ fields: {}, form: "" });
 	const [picking, setPicking] = useState(false);
 	const [createPlan, { isLoading: creating }] = useCreatePlanMutation();
@@ -117,6 +121,17 @@ function PlanForm({ initial, planId }) {
 	const [initialJson] = useState(() => JSON.stringify(toPayload(initial)));
 	const dirty = useMemo(() => JSON.stringify(toPayload(draft)) !== initialJson, [draft, initialJson]);
 	const saving = creating || updating;
+
+	// Keep unsaved work for this tab; forget it once it matches the saved plan again.
+	useEffect(() => {
+		if (dirty) saveDraft(planId, base, draft);
+		else clearDraft(planId);
+	}, [dirty, draft, planId, base]);
+
+	const leave = () => {
+		clearDraft(planId);
+		navigate(planId ? `/plans/${planId}` : "/plans");
+	};
 
 	// Ask before closing the tab or reloading with unsaved changes.
 	useEffect(() => {
@@ -140,6 +155,7 @@ function PlanForm({ initial, planId }) {
 		try {
 			const payload = toPayload(draft);
 			const saved = planId ? await updatePlan({ id: planId, ...payload }).unwrap() : await createPlan(payload).unwrap();
+			clearDraft(planId);
 			navigate(`/plans/${saved.id ?? planId}`, { replace: !planId });
 		} catch (error) {
 			if (error?.status === 400 && error.data?.errors) {
@@ -153,6 +169,21 @@ function PlanForm({ initial, planId }) {
 	const f = errors.fields;
 	return (
 		<form className={styles.form} onSubmit={save} noValidate>
+			{showRestored && (
+				<p className={styles.restored}>
+					Restored your unsaved changes.{" "}
+					<button
+						type="button"
+						className={styles.linkButton}
+						onClick={() => {
+							setDraft(initial);
+							setShowRestored(false);
+						}}
+					>
+						Discard them
+					</button>
+				</p>
+			)}
 			<div className={styles.field}>
 				<label htmlFor="plan-title">Name</label>
 				<input
@@ -211,9 +242,15 @@ function PlanForm({ initial, planId }) {
 				</p>
 			)}
 			<div className={styles.footer}>
-				<Link to={planId ? `/plans/${planId}` : "/plans"} className="button">
-					Cancel
-				</Link>
+				{dirty ? (
+					<ConfirmButton confirmLabel="Tap again to discard" onConfirm={leave}>
+						Cancel
+					</ConfirmButton>
+				) : (
+					<button type="button" className="button" onClick={leave}>
+						Cancel
+					</button>
+				)}
 				<button type="submit" className="button button-primary" disabled={saving}>
 					{saving ? "Saving…" : "Save plan"}
 				</button>
@@ -234,22 +271,35 @@ function PlanForm({ initial, planId }) {
 
 function NewPlan() {
 	const { state } = useLocation();
-	const [initial] = useState(() => {
-		const draft = emptyDraft();
-		const start = state?.addExercise;
-		if (start && typeof start.slug === "string" && typeof start.name === "string") draft.items.push(newItem(start));
-		return draft;
+	const [setup] = useState(() => {
+		const stored = loadDraft(null, null);
+		const initial = emptyDraft();
+		const start = stored ? { ...stored, items: withKeys(stored.items) } : emptyDraft();
+		const add = state?.addExercise;
+		if (add && typeof add.slug === "string" && typeof add.name === "string") start.items.push(newItem(add));
+		return { initial, start, restored: Boolean(stored) };
 	});
-	return <PlanForm initial={initial} />;
+	return <PlanForm {...setup} />;
 }
 
 function EditPlan({ id }) {
-	const { currentData: plan, error, isFetching, refetch } = useGetPlanQuery(id);
+	const { currentData, data, error, isFetching, refetch } = useGetPlanQuery(id);
+	// Once loaded, keep the form even if a later refetch fails.
+	const plan = currentData ?? (data?.id === id ? data : undefined);
 	if (!plan && isFetching) return <StatusMessage kind="loading" title="Loading plan…" />;
 	if (error?.status === 404) return <StatusMessage kind="empty" title="We couldn't find that plan." />;
 	if (error || !plan) return <StatusMessage kind="error" title="Couldn't load this plan." onRetry={refetch} />;
 	if (!plan.isOwner) return <StatusMessage kind="empty" title="You can only edit your own plans." />;
-	return <PlanForm key={plan.id} initial={fromPlan(plan)} planId={plan.id} />;
+	return <EditForm key={`${plan.id}:${plan.updatedAt}`} plan={plan} />;
+}
+
+function EditForm({ plan }) {
+	const [setup] = useState(() => {
+		const initial = fromPlan(plan);
+		const stored = loadDraft(plan.id, plan.updatedAt);
+		return { initial, start: stored ? { ...stored, items: withKeys(stored.items) } : initial, restored: Boolean(stored) };
+	});
+	return <PlanForm {...setup} planId={plan.id} base={plan.updatedAt} />;
 }
 
 export default function PlanEditorPage() {

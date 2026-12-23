@@ -76,3 +76,18 @@ describe("Add to plan", () => {
 		expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't add to Push day. Try again.");
 	});
 });
+
+describe("Add to plan with a removed exercise", () => {
+	it("explains why and links to the editor", async () => {
+		loggedIn();
+		server.use(
+			http.put(`/api/plans/${planDetail.id}`, () => HttpResponse.json({ errors: { "items.3.exercise": "Unknown exercise" } }, { status: 400 })),
+		);
+		const { user } = renderWithProviders(<App />, { route: PAGE });
+		await user.click(await screen.findByRole("button", { name: "Add to plan" }));
+		await user.click(await screen.findByRole("button", { name: /Push day/ }));
+		const alert = await screen.findByRole("alert");
+		expect(alert).toHaveTextContent("Push day has an exercise that's no longer available. Remove it, then try again.");
+		expect(within(alert).getByRole("link", { name: "Edit plan" })).toHaveAttribute("href", `/plans/${planDetail.id}/edit`);
+	});
+});

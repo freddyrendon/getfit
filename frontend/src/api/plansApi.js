@@ -19,7 +19,8 @@ export const plansApi = api.enhanceEndpoints({ addTagTypes: ["Plan"] }).injectEn
 		}),
 		updatePlan: build.mutation({
 			query: ({ id, ...body }) => ({ url: `/plans/${encodeURIComponent(id)}`, method: "PUT", body }),
-			invalidatesTags: (_r, _e, { id }) => planTags(id),
+			// Not on failure: refetching then would replace the editor with an error and lose the edits.
+			invalidatesTags: (_r, error, { id }) => (error ? [] : planTags(id)),
 		}),
 		deletePlan: build.mutation({
 			query: (id) => ({ url: `/plans/${encodeURIComponent(id)}`, method: "DELETE" }),
