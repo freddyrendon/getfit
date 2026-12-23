@@ -1,8 +1,8 @@
-const Validator = require('validator');
-const validText = require('./valid-text');
+import Validator from "validator";
+import validText from "./valid-text.js";
 // const mongoose = require('mongoose');
 
-module.exports = function validateLikeInput(data) {
+export default function validateLikeInput(data) {
     let errors = {};
 
     data.user_id = validText(data.user_id) ? data.user_id : '';

@@ -1,8 +1,6 @@
-const express = require("express");
+import express from "express";
 const router = express.Router();
-const passport = require("passport");
-const Like = require("../../models/Likes");
-const validateLikeInput = require("../../validations/like")
+import Like from "../models/Likes.js";
 
 //https://mongoosejs.com/docs/populate.html
 
@@ -12,16 +10,16 @@ router.get('/', (req, res) => {
     Like.find()
         .sort({ date: -1 })
         .then(likes => res.json(likes))
-        .catch(err => res.status(404).json({ error: 'No likes found' }));
+        .catch(() => res.status(404).json({ error: 'No likes found' }));
 });
 
 
 //All likes for a regimen showing up by latest createdAt
 router.get('/:regimen_id', (req, res) => {
-    Vote.find({ regimen_id: req.params.regimen_id })
+    Like.find({ regimen_id: req.params.regimen_id })
         .sort({ createdAt: -1 })
         .then(likes => res.json(likes))
-        .catch(err =>
+        .catch(() =>
             res.status(404).json({ error: 'No likes found from that regimen' }
             )
         );
@@ -88,7 +86,7 @@ router.delete('/:id', (req, res) => {
             })
             return res.status(200).json({ deleted: "true" })
         })
-        .catch(err => res.status(404).json({ nolikeFound: "No like found with that ID" }))
+        .catch(() => res.status(404).json({ nolikeFound: "No like found with that ID" }))
 })
 
-module.exports = router;
+export default router;

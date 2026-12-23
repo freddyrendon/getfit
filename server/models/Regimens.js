@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from "mongoose";
 const Schema = mongoose.Schema;
 
 const RegimenSchema = new Schema({
@@ -35,4 +35,5 @@ const RegimenSchema = new Schema({
 //create postman on raw data type (json)
 
 
-module.exports = Regimen = mongoose.model('regimens', RegimenSchema);
+const Regimen = mongoose.model('regimens', RegimenSchema);
+export default Regimen;

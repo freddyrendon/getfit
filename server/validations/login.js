@@ -1,7 +1,7 @@
-const Validator = require("validator");
-const validText = require("./valid-text")
+import Validator from "validator";
+import validText from "./valid-text.js";
 
-module.exports = function validateLoginInput (data) { 
+export default function validateLoginInput (data) { 
   let errors = {};
   data.email = validText(data.email) ? data.email : '';
   data.password = validText(data.password) ? data.password : '';

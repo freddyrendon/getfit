@@ -1,8 +1,6 @@
-const express = require("express");
+import express from "express";
 const router = express.Router();
-const Exercise = require("../../models/Exercise");
-const exercise = require("../../validations/exercise");
-const validateExerciseInput = require("../../validations/exercise");
+import Exercise from "../models/Exercise.js";
 
 
 router.get("/test", (req, res) => res.json({ msg: "This is the exercise route" }));
@@ -45,4 +43,4 @@ router.post('/create', (req, res) => {
 //         .then(exercise => res.json(exercise))
 // })
 
-module.exports = router;
+export default router;

@@ -1,32 +1,36 @@
 {
   "name": "getfit",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Workout planner: build plans, schedule them, log every set.",
   "scripts": {
-    "frontend-install": "npm install --prefix frontend",
-    "frontend": "npm start --prefix frontend",
-    "dev": "concurrently \"npm run server\" \"npm run frontend\"",
-    "server:debug": "nodemon --inspect app.js",
-    "start": "node app.js",
-    "server": "nodemon app.js",
-    "heroku-postbuild": "NPM_CONFIG_PRODUCTION=false npm install --prefix frontend && npm run build --prefix frontend"
+    "dev": "node --watch --env-file=.env server/index.js",
+    "start": "node server/index.js",
+    "test": "vitest run",
+    "lint": "eslint server"
   },
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@react-icons/all-files": "^4.1.0",
-    "bcryptjs": "^2.4.3",
-    "body-parser": "^1.20.0",
-    "concurrently": "^7.3.0",
-    "express": "^4.18.1",
-    "jsonwebtoken": "^8.5.1",
-    "mongoose": "^6.5.3",
-    "passport": "^0.6.0",
-    "passport-jwt": "^4.0.0",
-    "validator": "^13.7.0"
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^8.24.15",
+    "validator": "^13.15.35",
+    "zod": "^4.6.7"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
   },
   "devDependencies": {
-    "nodemon": "^2.0.19"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "mongodb-memory-server": "^12.1.0",
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.2"
   }
 }
