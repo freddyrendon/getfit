@@ -11,6 +11,29 @@ const sortKeys = (obj) => Object.fromEntries(Object.entries(obj).sort(([a], [b])
 export const readJson = async (file) => JSON.parse(await readFile(file, "utf8"));
 const writeVideos = (videos) => writeFile(VIDEOS_FILE, JSON.stringify(sortKeys(videos), null, 2) + "\n");
 
+// Words that say nothing about which exercise a video shows.
+const NOISE = new Set(["barbell", "dumbbell", "cable", "kettlebell", "machine", "exercise", "how", "the", "with", "and", "for", "your", "form", "proper", "workout", "beginner"]);
+const words = (text) =>
+	text
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, " ")
+		.split(" ")
+		.map((w) => w.replace(/s$/, ""))
+		.filter((w) => w.length > 2 && !NOISE.has(w));
+
+// Saved videos whose title shares no meaningful word with the exercise name: a
+// cheap hint for a person to check, not proof of a wrong match. Overridden ones are skipped.
+export function doubtfulMatches({ exercises, videos, overrides }) {
+	return exercises
+		.filter((e) => videos[e.slug] && !(e.slug in overrides))
+		.filter((e) => {
+			const title = new Set(words(videos[e.slug].title));
+			return !words(e.name).some((w) => title.has(w));
+		})
+		.map((e) => ({ slug: e.slug, name: e.name, title: videos[e.slug].title }))
+		.sort((a, b) => (a.name < b.name ? -1 : 1));
+}
+
 // Searches YouTube for exercises that have no video yet, at most `limit` per run
 // (the free quota allows about 100 searches a day). Never loses what it already found.
 export async function findVideos({ exercises, videos, overrides, apiKey, fetch, limit = 95 }) {
@@ -58,6 +81,12 @@ async function checkSaved() {
 
 async function main() {
 	if (process.argv.includes("--check")) return checkSaved();
+	if (process.argv.includes("--doubtful")) {
+		const exercises = (await readJson(EXERCISES_FILE)).map((r) => ({ slug: r.id, name: r.name }));
+		const list = doubtfulMatches({ exercises, videos: await readJson(VIDEOS_FILE), overrides: await readJson(OVERRIDES_FILE) });
+		for (const m of list) console.log(`- **${m.name}** (\`${m.slug}\`) → "${m.title}"`);
+		return;
+	}
 	const apiKey = process.env.YOUTUBE_API_KEY;
 	if (!apiKey) {
 		console.error("Missing YOUTUBE_API_KEY — see server/data/README.md");
