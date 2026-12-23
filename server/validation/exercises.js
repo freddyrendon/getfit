@@ -12,11 +12,16 @@ export const FILTER_VALUES = {
 	categories: values((r) => [r.category]),
 };
 
+// An empty param (e.g. from a form's "Any" option) means "not set".
+const emptyAsUnset = (schema) => z.preprocess((v) => (v === "" ? undefined : v), schema);
+
 const oneOf = (allowed, label) =>
-	z
-		.string()
-		.refine((v) => allowed.includes(v), { message: `Unknown ${label}` })
-		.optional();
+	emptyAsUnset(
+		z
+			.string()
+			.refine((v) => allowed.includes(v), { message: `Unknown ${label}` })
+			.optional(),
+	);
 
 const positiveInt = (label) =>
 	z
@@ -29,7 +34,7 @@ export const listQuerySchema = z.object({
 	equipment: oneOf(FILTER_VALUES.equipment, "equipment"),
 	level: oneOf(FILTER_VALUES.levels, "level"),
 	category: oneOf(FILTER_VALUES.categories, "category"),
-	q: z.string().trim().max(100).optional(),
+	q: emptyAsUnset(z.string().trim().max(100).optional()),
 	page: positiveInt("page").pipe(z.number().min(1, "page must be at least 1")).default(1),
 	limit: positiveInt("limit").pipe(z.number().min(1, "limit must be 1-100").max(100, "limit must be 1-100")).default(24),
 });
