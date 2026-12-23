@@ -7,6 +7,7 @@ import ExercisesPage from "./pages/ExercisesPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import PlanDetailPage from "./pages/PlanDetailPage.jsx";
+import PlanEditorPage from "./pages/PlanEditorPage.jsx";
 import PlansPage from "./pages/PlansPage.jsx";
 import SignupPage from "./pages/SignupPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
@@ -23,6 +24,22 @@ export default function App() {
 					element={
 						<RequireAuth>
 							<PlansPage />
+						</RequireAuth>
+					}
+				/>
+				<Route
+					path="/plans/new"
+					element={
+						<RequireAuth>
+							<PlanEditorPage />
+						</RequireAuth>
+					}
+				/>
+				<Route
+					path="/plans/:id/edit"
+					element={
+						<RequireAuth>
+							<PlanEditorPage />
 						</RequireAuth>
 					}
 				/>
