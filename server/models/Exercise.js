@@ -1,52 +1,31 @@
 import mongoose from "mongoose";
-const Schema = mongoose.Schema;
 
-const ExerciseSchema = new Schema({
-    muscle: {
-        type: String,
-        required: true
-    },
+const ExerciseSchema = new mongoose.Schema(
+	{
+		slug: { type: String, required: true, unique: true },
+		name: { type: String, required: true },
+		primaryMuscles: { type: [String], default: [], index: true },
+		secondaryMuscles: { type: [String], default: [] },
+		equipment: { type: String, default: null },
+		level: { type: String, required: true },
+		category: { type: String, required: true },
+		force: { type: String, default: null },
+		mechanic: { type: String, default: null },
+		instructions: { type: [String], default: [] },
+		images: { type: [String], default: [] },
+	},
+	{
+		toJSON: {
+			transform: (doc, ret) => {
+				delete ret._id;
+				delete ret.__v;
+				return ret;
+			},
+		},
+	},
+);
 
-    difficulty: {
-        type: String,
-        required: true
-    },
+ExerciseSchema.index({ name: 1 });
 
-    typeOfExercise: {
-        type: String,
-        require: true
-    },
-
-    description: {
-        type: String,
-        required: true
-    },
-
-    assisted: {
-        type: Boolean,
-        require: true
-    },
-
-    name: {
-        type: String,
-        require: true
-    },
-
-    video_id: {
-        type: String, 
-        require: true
-    },
-
-    equipment: {
-        type: String,
-        require: true
-    },
-
-    date: {
-        type: Date,
-        default: Date.now
-    }
-});
-
-const Exercise = mongoose.model('exercises', ExerciseSchema);
+const Exercise = mongoose.model("exercises", ExerciseSchema);
 export default Exercise;

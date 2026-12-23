@@ -5,7 +5,8 @@ import rateLimit from "express-rate-limit";
 
 import User from "../models/User.js";
 import { requireAuth, TOKEN_COOKIE } from "../middleware/auth.js";
-import { registerSchema, loginSchema, fieldErrors } from "../validation/auth.js";
+import { registerSchema, loginSchema } from "../validation/auth.js";
+import { fieldErrors } from "../validation/errors.js";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
