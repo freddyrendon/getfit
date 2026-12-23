@@ -1,0 +1,55 @@
+.stepper {
+	display: grid;
+	gap: var(--s1);
+	min-width: 0;
+}
+.label {
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: var(--text-muted);
+}
+.controls {
+	display: flex;
+	align-items: center;
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	background: var(--bg);
+	overflow: hidden;
+}
+.controls button {
+	flex-shrink: 0;
+	width: var(--tap);
+	height: var(--tap);
+	border: 0;
+	background: var(--surface-2);
+	font-size: 1.25rem;
+	font-weight: 700;
+	cursor: pointer;
+}
+.controls button:disabled {
+	opacity: 0.35;
+	cursor: not-allowed;
+}
+.controls input {
+	flex: 1;
+	min-width: 0;
+	width: 100%;
+	height: var(--tap);
+	border: 0;
+	background: transparent;
+	text-align: center;
+	font-size: 1.0625rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	-moz-appearance: textfield;
+}
+.controls input::-webkit-outer-spin-button,
+.controls input::-webkit-inner-spin-button {
+	-webkit-appearance: none;
+	margin: 0;
+}
+.unit {
+	color: var(--text-muted);
+	font-size: 0.8125rem;
+	padding-right: var(--s2);
+}
