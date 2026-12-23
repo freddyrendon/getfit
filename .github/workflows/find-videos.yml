@@ -74,12 +74,15 @@ jobs:
 
           $LOOK
 
-          Updated automatically every day by the *Find exercise videos* workflow. Merge whenever you like; after merging, run \`npm run seed\` against the database to load them. A wrong video can be fixed in \`server/data/video-overrides.json\`."
+          Updated automatically every day by the *Find exercise videos* workflow. Merges itself once checks pass; after it merges, run \`npm run seed\` against the database to load them. A wrong video can be fixed in \`server/data/video-overrides.json\`."
           if gh pr view "$BRANCH" --json state --jq .state 2>/dev/null | grep -q OPEN; then
             gh pr edit "$BRANCH" --body "$BODY"
           else
             gh pr create --base main --head "$BRANCH" --title "Add exercise videos (daily)" --body "$BODY"
           fi
+          # Merge by itself once the required checks pass (repo setting "Allow auto-merge" is on).
+          gh pr merge "$BRANCH" --auto --merge --delete-branch \
+            || echo "::warning::Couldn't turn on auto-merge; merge the video PR by hand."
           # The bot's PR gets a CI run that GitHub holds "waiting for approval", and that held run
           # blocks the merge. Approve it (best effort), and also start CI directly as a fallback.
           gh workflow run ci.yml --ref "$BRANCH"

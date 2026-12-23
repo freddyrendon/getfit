@@ -31,7 +31,8 @@ npm test && npm run seed
 3. **APIs & Services → Credentials → Create credentials → API key**. Click the new key → **API restrictions → Restrict key → YouTube Data API v3** → Save. No billing needed.
 4. On GitHub: repo **Settings → Secrets and variables → Actions → New repository secret**, name `YOUTUBE_API_KEY`, paste the key.
 5. On GitHub: repo **Settings → Actions → General → Workflow permissions**, tick **Allow GitHub Actions to create and approve pull requests**, Save.
-6. Optional, to start right away: **Actions → Find exercise videos → Run workflow**.
+6. Repo **Settings → General → Pull Requests**, tick **Allow auto-merge**, so each daily video PR merges itself once CI passes.
+7. Optional, to start right away: **Actions → Find exercise videos → Run workflow**.
 
 To run it locally instead, put `YOUTUBE_API_KEY=...` in `.env` and run `npm run find-videos`.
 
