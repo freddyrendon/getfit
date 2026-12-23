@@ -28,8 +28,10 @@ function PlanMenu({ exercise }) {
 			draft.items.push(newItem(summary));
 			await updatePlan({ id: plan.id, ...toPayload(draft) }).unwrap();
 			setResult({ ok: true, plan });
-		} catch {
-			setResult({ ok: false, plan });
+		} catch (error) {
+			const fields = Object.keys(error?.data?.errors ?? {});
+			const removed = error?.status === 400 && fields.some((f) => /^items\.\d+\.exercise$/.test(f));
+			setResult({ ok: false, plan, removed });
 		} finally {
 			setBusy("");
 		}
@@ -64,7 +66,14 @@ function PlanMenu({ exercise }) {
 			)}
 			{result && !result.ok && (
 				<p role="alert" className={styles.error}>
-					Couldn't add to {result.plan.title}. Try again.
+					{result.removed ? (
+						<>
+							{result.plan.title} has an exercise that's no longer available. Remove it, then try again.{" "}
+							<Link to={`/plans/${result.plan.id}/edit`}>Edit plan</Link>
+						</>
+					) : (
+						<>Couldn't add to {result.plan.title}. Try again.</>
+					)}
 				</p>
 			)}
 		</div>

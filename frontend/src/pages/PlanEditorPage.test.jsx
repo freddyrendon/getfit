@@ -191,3 +191,102 @@ describe("edit plan", () => {
 		expect(screen.queryByRole("button", { name: "Save plan" })).toBeNull();
 	});
 });
+
+describe("keeping work safe (review fixes)", () => {
+	const editUrl = `/plans/${planDetail.id}/edit`;
+
+	it("keeps the edit form when saving an existing plan fails", async () => {
+		loggedIn();
+		let gets = 0;
+		server.use(
+			http.put(`/api/plans/${planDetail.id}`, () => HttpResponse.json({}, { status: 500 })),
+			http.get(`/api/plans/${planDetail.id}`, () => (++gets === 1 ? HttpResponse.json(planDetail) : HttpResponse.json({}, { status: 500 }))),
+		);
+		const { user } = renderWithProviders(<App />, { route: editUrl });
+		const name = await screen.findByLabelText("Name");
+		await user.clear(name);
+		await user.type(name, "Push day v2");
+		await user.click(screen.getByRole("button", { name: "Save plan" }));
+		expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't save the plan. Try again.");
+		await new Promise((r) => setTimeout(r, 50));
+		expect(screen.getByLabelText("Name")).toHaveValue("Push day v2");
+		expect(gets).toBe(1);
+	});
+
+	it("saves the number typed into a box when Enter submits the form", async () => {
+		loggedIn();
+		const bodies = captureBody("put", `/api/plans/${planDetail.id}`, () => HttpResponse.json(planDetail));
+		const { user } = renderWithProviders(<App />, { route: editUrl });
+		await screen.findByLabelText("Name");
+		const reps = within(rows()[0]).getByLabelText("Reps");
+		await user.clear(reps);
+		await user.type(reps, "12{Enter}");
+		await waitFor(() => expect(bodies).toHaveLength(1));
+		expect(bodies[0].items[0].reps).toBe(12);
+	});
+
+	it("brings back unsaved changes after leaving inside the app", async () => {
+		loggedIn();
+		const { user } = renderWithProviders(<App />, { route: "/plans/new" });
+		await user.type(await screen.findByLabelText("Name"), "Arm day");
+		await addExercise(user, "Barbell Curl");
+		await user.click(screen.getByRole("link", { name: "Exercises" }));
+		await waitFor(() => expect(currentLocation()).toBe("/exercises"));
+		await user.click(screen.getByRole("link", { name: "My plans" }));
+		await user.click(await screen.findByRole("link", { name: "New plan" }));
+		expect(await screen.findByLabelText("Name")).toHaveValue("Arm day");
+		expect(rows()).toHaveLength(1);
+		expect(screen.getByText("Restored your unsaved changes.")).toBeInTheDocument();
+	});
+
+	it("keeps the draft through a login when the session expires during save", async () => {
+		loggedIn();
+		server.use(http.post("/api/plans", () => HttpResponse.json({ error: "Log in first" }, { status: 401 })));
+		const { user } = renderWithProviders(<App />, { route: "/plans/new" });
+		await user.type(await screen.findByLabelText("Name"), "Arm day");
+		server.use(http.get("/api/auth/session", () => HttpResponse.json({ user: null })));
+		await user.click(screen.getByRole("button", { name: "Save plan" }));
+		await waitFor(() => expect(currentLocation()).toBe("/login?next=%2Fplans%2Fnew"));
+		server.use(
+			http.post("/api/auth/login", () => HttpResponse.json({ user: userFixture })),
+			http.get("/api/auth/session", () => HttpResponse.json({ user: userFixture })),
+		);
+		await user.type(screen.getByLabelText("Email"), "freddy@example.com");
+		await user.type(screen.getByLabelText("Password"), "supersecret1");
+		await user.click(screen.getByRole("button", { name: "Log in" }));
+		await waitFor(() => expect(currentLocation()).toBe("/plans/new"));
+		expect(await screen.findByLabelText("Name")).toHaveValue("Arm day");
+	});
+
+	it("asks before Cancel throws changes away, then forgets them", async () => {
+		loggedIn();
+		const { user } = renderWithProviders(<App />, { route: "/plans/new" });
+		await user.type(await screen.findByLabelText("Name"), "Arm day");
+		await user.click(screen.getByRole("button", { name: "Cancel" }));
+		expect(currentLocation()).toBe("/plans/new");
+		await user.click(screen.getByRole("button", { name: "Tap again to discard" }));
+		await waitFor(() => expect(currentLocation()).toBe("/plans"));
+		await user.click(await screen.findByRole("link", { name: "New plan" }));
+		expect(await screen.findByLabelText("Name")).toHaveValue("");
+	});
+
+	it("leaves straight away with Cancel when nothing changed", async () => {
+		loggedIn();
+		const { user } = renderWithProviders(<App />, { route: editUrl });
+		await screen.findByLabelText("Name");
+		await user.click(screen.getByRole("button", { name: "Cancel" }));
+		await waitFor(() => expect(currentLocation()).toBe(`/plans/${planDetail.id}`));
+	});
+
+	it("doesn't restore an edit draft made against an older version of the plan", async () => {
+		loggedIn();
+		const { user, unmount } = renderWithProviders(<App />, { route: editUrl });
+		const name = await screen.findByLabelText("Name");
+		await user.clear(name);
+		await user.type(name, "Old edit");
+		unmount();
+		server.use(http.get(`/api/plans/${planDetail.id}`, () => HttpResponse.json({ ...planDetail, updatedAt: "2026-12-22T09:00:00.000Z" })));
+		renderWithProviders(<App />, { route: editUrl });
+		expect(await screen.findByLabelText("Name")).toHaveValue("Push day");
+	});
+});

@@ -177,3 +177,18 @@ img.thumb {
 	background: var(--bg);
 	border-top: 1px solid var(--border);
 }
+.restored {
+	margin: 0;
+	padding: var(--s2) var(--s3);
+	border: 1px solid var(--accent);
+	border-radius: 10px;
+}
+.linkButton {
+	min-height: var(--tap);
+	border: 0;
+	background: none;
+	color: var(--accent);
+	font-weight: 600;
+	text-decoration: underline;
+	cursor: pointer;
+}

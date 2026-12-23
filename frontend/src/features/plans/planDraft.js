@@ -63,3 +63,6 @@ export function moveItem(items, from, to) {
 export function validateDraft(draft) {
 	return draft.title.trim() ? {} : { title: "Give the plan a name" };
 }
+
+// Items restored from storage get fresh React keys.
+export const withKeys = (items) => items.map((item) => ({ ...item, key: key() }));

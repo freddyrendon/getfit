@@ -45,7 +45,16 @@ export default function Stepper({ label, value, min, max, step = 1, unit, onChan
 					max={max}
 					step="any"
 					value={text}
-					onChange={(e) => setText(e.target.value)}
+					onChange={(e) => {
+						const raw = e.target.value;
+						setText(raw);
+						// Count a valid number right away, so Enter (or Go) saves what is shown.
+						const parsed = Number(raw);
+						if (raw.trim() !== "" && Number.isFinite(parsed) && parsed >= min && parsed <= max && parsed !== value) {
+							setLastValue(parsed);
+							onChange(parsed);
+						}
+					}}
 					onBlur={(e) => commit(e.target.value)}
 				/>
 				{unit && <span className={styles.unit}>{unit}</span>}
