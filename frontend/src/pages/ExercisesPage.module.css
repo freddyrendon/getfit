@@ -30,3 +30,16 @@
 	margin-top: var(--s5);
 	color: var(--text-muted);
 }
+.body {
+	margin-bottom: var(--s4);
+}
+.bodyPanel {
+	margin-top: var(--s3);
+	padding: var(--s4);
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+.bodyPanel[hidden] {
+	display: none;
+}

@@ -2,6 +2,24 @@
 
 > **🚧 Revamp in progress.** GetFit is being rebuilt into a full workout planner: an 897-exercise library, workout plans, a calendar, set-by-set workout logging, progress charts and shared plans. See the [design](docs/superpowers/specs/2026-12-22-getfit-revamp-design.md) and the [Phase 1 plan](docs/superpowers/plans/2026-12-22-getfit-phase1-foundation.md). The original 2022 README follows.
 
+## The revamp so far
+
+| Home: tap a muscle | Browse with filters | Exercise page with video |
+|---|---|---|
+| <img src="docs/screenshots/mobile-home.png" width="240" alt="Home page with front and back body diagram"> | <img src="docs/screenshots/mobile-filters.png" width="240" alt="Exercise list filtered to beginner biceps exercises"> | <img src="docs/screenshots/mobile-detail.png" width="240" alt="Barbell curl page with video and photos"> |
+
+<img src="docs/screenshots/desktop-detail.png" alt="Exercise page on desktop: video, photos, muscles and steps">
+
+### Run it locally
+
+```bash
+npm install && npm install --prefix frontend
+cp .env.example .env          # set MONGODB_URI and JWT_SECRET
+npm run seed                  # loads the 897 exercises (and any videos found so far)
+npm run dev                   # API on :5000
+npm run dev:web               # app on :5173 (second terminal)
+```
+
 ## Background and Overview
 GetFit is a personal fitness application with social functionality that allows users to create personalized workout regimens from a wide selection of exercises. The app organizes exercises by muscle group(s) and workout type and allows users to build their own routine by customizing duration, weight and reps for each exercise. Once a user has created and named a regimen it will be publicly available for other users to see, like, comment and add to their own personal calendar.
 

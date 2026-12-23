@@ -150,4 +150,28 @@ describe("auth", () => {
 			expect(res.body.errors.password).toBe("Password is required");
 		});
 	});
+
+	describe("session", () => {
+		const session = (cookie) => {
+			const req = request(app).get("/api/auth/session");
+			return cookie ? req.set("Cookie", cookie) : req;
+		};
+
+		it("returns the user when logged in", async () => {
+			const res = await session(cookieFrom(await register()));
+			expect(res.status).toBe(200);
+			expect(res.body.user.username).toBe("freddy");
+		});
+
+		it.each([
+			["no cookie", () => undefined],
+			["a garbage token", () => "token=garbage"],
+			["a token with a malformed id", () => `token=${jwt.sign({ id: "x", username: "x" }, SECRET)}`],
+			["a deleted user", () => `token=${jwt.sign({ id: "6b2b178d13d82d2a0c5b9980", username: "x" }, SECRET)}`],
+		])("returns 200 with user null for %s (no error in the browser console)", async (_label, makeCookie) => {
+			const res = await session(makeCookie());
+			expect(res.status).toBe(200);
+			expect(res.body).toEqual({ user: null });
+		});
+	});
 });

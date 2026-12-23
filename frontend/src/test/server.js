@@ -5,7 +5,7 @@ import { exerciseDetails, filterFixtures, listPage } from "./fixtures.js";
 
 // Default API: logged out, three exercises. Tests override per case with server.use(...).
 export const defaultHandlers = [
-	http.get("/api/auth/me", () => HttpResponse.json({ error: "Not logged in" }, { status: 401 })),
+	http.get("/api/auth/session", () => HttpResponse.json({ user: null })),
 	http.get("/api/exercises/filters", () => HttpResponse.json(filterFixtures)),
 	http.get("/api/exercises", () => HttpResponse.json(listPage())),
 	http.get("/api/exercises/:slug", ({ params }) => {

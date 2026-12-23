@@ -1,0 +1,15 @@
+.home {
+	display: grid;
+	gap: var(--s5);
+}
+.intro p {
+	color: var(--text-muted);
+	font-size: 1.125rem;
+	max-width: 40ch;
+}
+@media (min-width: 900px) {
+	.home {
+		grid-template-columns: 1fr 1fr;
+		align-items: center;
+	}
+}
