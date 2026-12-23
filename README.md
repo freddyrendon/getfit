@@ -1,3 +1,7 @@
+# GetFit
+
+> **🚧 Revamp in progress.** GetFit is being rebuilt into a full workout planner: an 897-exercise library, workout plans, a calendar, set-by-set workout logging, progress charts and shared plans. See the [design](docs/superpowers/specs/2026-12-22-getfit-revamp-design.md) and the [Phase 1 plan](docs/superpowers/plans/2026-12-22-getfit-phase1-foundation.md). The original 2022 README follows.
+
 ## Background and Overview
 GetFit is a personal fitness application with social functionality that allows users to create personalized workout regimens from a wide selection of exercises. The app organizes exercises by muscle group(s) and workout type and allows users to build their own routine by customizing duration, weight and reps for each exercise. Once a user has created and named a regimen it will be publicly available for other users to see, like, comment and add to their own personal calendar.
 
@@ -70,5 +74,13 @@ Aloysius(Lead), Carlos(Frontend), Freddy(Backend), Jacob(Flex Lead)
 * Troubleshooting(All)
 
 
+## Credits
 
+GetFit started in 2022 as a team project at App Academy, built by Aloysius (lead), Carlos (frontend), Freddy (backend) and Jacob (flex lead). GitHub accounts:
 
+- [Aloysius172](https://github.com/Aloysius172)
+- [jrogergordon](https://github.com/jrogergordon)
+- [Carlostache](https://github.com/Carlostache)
+- [Freddy Rendon](https://github.com/freddyrendon)
+
+The original project lives at [Aloysius172/GetFit](https://github.com/Aloysius172/GetFit). This repo carries its full history (with leaked credentials removed) and is where Freddy is rebuilding it.
