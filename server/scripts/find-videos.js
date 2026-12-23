@@ -22,6 +22,7 @@ export async function findVideos({ exercises, videos, overrides, apiKey, fetch, 
 	let missing = 0;
 	let searched = 0;
 	let stoppedForQuota = false;
+	let error = null;
 	for (const exercise of todo.slice(0, limit)) {
 		try {
 			const video = await searchVideo(exercise.name, { apiKey, fetch });
@@ -29,13 +30,14 @@ export async function findVideos({ exercises, videos, overrides, apiKey, fetch, 
 			if (video) found++;
 			else missing++;
 			searched++;
-		} catch (error) {
-			if (!(error instanceof QuotaExceededError)) throw error;
-			stoppedForQuota = true;
+		} catch (err) {
+			// Stop on any error, but never lose what this run already found.
+			if (err instanceof QuotaExceededError) stoppedForQuota = true;
+			else error = err.message;
 			break;
 		}
 	}
-	return { videos: result, found, missing, remaining: todo.length - searched, stoppedForQuota };
+	return { videos: result, found, missing, remaining: todo.length - searched, stoppedForQuota, error };
 }
 
 async function checkSaved() {
@@ -63,7 +65,7 @@ async function main() {
 		return;
 	}
 	const exercises = (await readJson(EXERCISES_FILE)).map((r) => ({ slug: r.id, name: r.name }));
-	const { videos, found, missing, remaining, stoppedForQuota } = await findVideos({
+	const { videos, found, missing, remaining, stoppedForQuota, error } = await findVideos({
 		exercises,
 		videos: await readJson(VIDEOS_FILE),
 		overrides: await readJson(OVERRIDES_FILE),
@@ -72,6 +74,10 @@ async function main() {
 	await writeVideos(videos);
 	console.log(`Found ${found} videos (${missing} with no result). ${remaining} exercises left.`);
 	if (stoppedForQuota) console.log("Stopped early: today's YouTube quota is used up.");
+	if (error) {
+		console.error(`Stopped early: ${error}. Saved what was found; check the API key.`);
+		process.exitCode = 1;
+	}
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

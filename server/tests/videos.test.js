@@ -33,6 +33,11 @@ describe("searchVideo", () => {
 		await expect(searchVideo("x", { apiKey: "k", fetch: async () => quota() })).rejects.toBeInstanceOf(QuotaExceededError);
 	});
 
+	it("decodes numeric HTML entities in titles", async () => {
+		const fetch = async () => json(200, { items: [item("x", "Don&#x27;t &#8211; quit")] });
+		expect((await searchVideo("x", { apiKey: "k", fetch })).title).toBe("Don't \u2013 quit");
+	});
+
 	it("throws on other API errors", async () => {
 		await expect(searchVideo("x", { apiKey: "k", fetch: async () => json(500, {}) })).rejects.toThrow("YouTube API error 500");
 	});
@@ -42,6 +47,11 @@ describe("videoExists", () => {
 	it("is true for a live video and false for a removed one", async () => {
 		expect(await videoExists("abc", { fetch: async () => json(200, { title: "t" }) })).toBe(true);
 		expect(await videoExists("gone", { fetch: async () => new Response("Not Found", { status: 404 }) })).toBe(false);
+	});
+
+	it("treats 403 and server errors as 'could not check', never as 'gone'", async () => {
+		await expect(videoExists("abc", { fetch: async () => new Response("", { status: 403 }) })).rejects.toThrow();
+		await expect(videoExists("abc", { fetch: async () => new Response("", { status: 503 }) })).rejects.toThrow();
 	});
 });
 
@@ -82,6 +92,15 @@ describe("findVideos", () => {
 		const result = await findVideos({ exercises, videos: {}, overrides: {}, apiKey: "k", fetch });
 		expect(result.stoppedForQuota).toBe(true);
 		expect(result.videos).toEqual({ a: { youtubeId: "first", title: "Video first", channel: "Coach" } });
+		expect(result.remaining).toBe(2);
+	});
+
+	it("stops on any other error but keeps what it found, and reports the error", async () => {
+		let n = 0;
+		const fetch = async () => (++n === 2 ? json(500, {}) : json(200, { items: [item("first")] }));
+		const result = await findVideos({ exercises, videos: {}, overrides: {}, apiKey: "k", fetch });
+		expect(result.videos).toEqual({ a: { youtubeId: "first", title: "Video first", channel: "Coach" } });
+		expect(result.error).toBe("YouTube API error 500");
 		expect(result.remaining).toBe(2);
 	});
 
