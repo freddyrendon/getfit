@@ -5,6 +5,7 @@ import cors from "cors";
 import { notFound, errorHandler } from "./middleware/errors.js";
 import { authRouter } from "./routes/auth.js";
 import exercises from "./routes/exercises.js";
+import { plansRouter } from "./routes/plans.js";
 
 export function createApp({ jwtSecret, clientOrigin, authRateLimit = 10, secureCookies = false }) {
 	const app = express();
@@ -17,6 +18,7 @@ export function createApp({ jwtSecret, clientOrigin, authRateLimit = 10, secureC
 
 	app.use("/api/auth", authRouter({ jwtSecret, authRateLimit, secureCookies }));
 	app.use("/api/exercises", exercises);
+	app.use("/api/plans", plansRouter({ jwtSecret }));
 
 	app.use("/api", notFound);
 	app.use(errorHandler);
