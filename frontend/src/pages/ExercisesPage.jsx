@@ -23,11 +23,11 @@ export default function ExercisesPage() {
 
 	const search = searchParams.toString();
 	const update = useCallback(
-		(changes) => {
+		(changes, { replace = false } = {}) => {
 			const current = parseExerciseParams(new URLSearchParams(search), filters.data);
 			// Any filter change starts again from page 1.
 			const next = { ...current, ...changes, page: changes.page ?? 1 };
-			setSearchParams(toSearchParams(next));
+			setSearchParams(toSearchParams(next), { replace });
 			if (changes.page) window.scrollTo?.({ top: 0 });
 		},
 		[search, filters.data, setSearchParams],
@@ -39,6 +39,12 @@ export default function ExercisesPage() {
 	const pickMuscle = (muscle) => update({ muscle: muscle === params.muscle ? "" : muscle });
 
 	const data = list.data;
+	const lastPage = data?.totalPages ?? 0;
+
+	// A page past the end (old link, fewer results now) goes to the last page.
+	useEffect(() => {
+		if (lastPage > 0 && params.page > lastPage) update({ page: lastPage }, { replace: true });
+	}, [lastPage, params.page, update]);
 	return (
 		<section>
 			<h1>Exercises</h1>

@@ -1,9 +1,18 @@
-import { Link, NavLink } from "react-router";
+import { useEffect } from "react";
+import { Link, NavLink, useLocation, useNavigationType } from "react-router";
 
 import AuthNav from "../AuthNav/AuthNav.jsx";
 import styles from "./Layout.module.css";
 
 export default function Layout({ children }) {
+	const { pathname } = useLocation();
+	const navigationType = useNavigationType();
+
+	// A new page starts at the top; Back/Forward (POP) keeps the browser's own scroll restore.
+	useEffect(() => {
+		if (navigationType !== "POP") window.scrollTo(0, 0);
+	}, [pathname, navigationType]);
+
 	return (
 		<div className={styles.shell}>
 			<a className={styles.skip} href="#main">

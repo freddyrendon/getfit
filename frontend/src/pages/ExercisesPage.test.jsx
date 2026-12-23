@@ -44,6 +44,7 @@ describe("exercise browser", () => {
 	});
 
 	it("restores filters and page from the URL", async () => {
+		server.use(http.get("/api/exercises", () => HttpResponse.json(listPage(undefined, { page: 3, total: 100 }))));
 		const urls = captureRequests("/api/exercises");
 		renderWithProviders(<App />, { route: "/exercises?muscle=biceps&page=3" });
 		await waitFor(() => expect(urls.length).toBeGreaterThan(0));
@@ -102,5 +103,27 @@ describe("exercise browser", () => {
 		expect(toggle).toHaveAttribute("aria-expanded", "false");
 		await user.click(toggle);
 		expect(toggle).toHaveAttribute("aria-expanded", "true");
+	});
+
+	it("keeps a space typed after a pause, so words don't run together", async () => {
+		const urls = captureRequests("/api/exercises");
+		const { user } = renderWithProviders(<App />, { route: "/exercises" });
+		await screen.findByText("3 exercises");
+		const box = screen.getByLabelText("Search exercises");
+		await user.type(box, "barbell ");
+		await waitFor(() => expect(lastRequest(urls).get("q")).toBe("barbell"));
+		await user.type(box, "curl");
+		expect(box).toHaveValue("barbell curl");
+		await waitFor(() => expect(lastRequest(urls).get("q")).toBe("barbell curl"));
+	});
+
+	it("sends a page past the end back to the last page", async () => {
+		server.use(http.get("/api/exercises", ({ request }) => {
+			const page = Number(new URL(request.url).searchParams.get("page") ?? 1);
+			return HttpResponse.json(listPage(page <= 2 ? undefined : [], { page, total: 30 }));
+		}));
+		renderWithProviders(<App />, { route: "/exercises?muscle=neck&page=9" });
+		await waitFor(() => expect(currentLocation()).toBe("/exercises?muscle=neck&page=2"));
+		expect(await screen.findByText("Page 2 of 2")).toBeInTheDocument();
 	});
 });

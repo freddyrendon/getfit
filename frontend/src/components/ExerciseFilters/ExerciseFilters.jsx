@@ -21,12 +21,13 @@ export default function ExerciseFilters({ params, filters, onChange, onClear, ca
 	const [lastUrlQuery, setLastUrlQuery] = useState(params.q);
 	if (params.q !== lastUrlQuery) {
 		setLastUrlQuery(params.q);
-		setQuery(params.q);
+		// Keep what's typed (e.g. a trailing space) when the URL just caught up with it.
+		if (params.q !== query.trim()) setQuery(params.q);
 	}
 
 	useEffect(() => {
 		if (query.trim() === params.q) return;
-		const timer = setTimeout(() => onChange({ q: query.trim() }), SEARCH_DELAY_MS);
+		const timer = setTimeout(() => onChange({ q: query.trim() }, { replace: true }), SEARCH_DELAY_MS);
 		return () => clearTimeout(timer);
 	}, [query, params.q, onChange]);
 
