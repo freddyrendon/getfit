@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
 
+import { useGetMeQuery } from "../../api/authApi.js";
 import FormField from "../../components/FormField/FormField.jsx";
 import styles from "../../components/AuthForm/AuthForm.module.css";
 import { describeAuthError, safeNext, withNext } from "./authHelpers.js";
@@ -13,6 +14,7 @@ export default function AuthPage({ title, fields, submitLabel, validate, useSubm
 	const [submit, { isLoading }] = useSubmit();
 	const [values, setValues] = useState(() => Object.fromEntries(fields.map((f) => [f.name, ""])));
 	const [errors, setErrors] = useState({ fields: {}, form: "" });
+	const { data: me } = useGetMeQuery();
 
 	async function handleSubmit(event) {
 		event.preventDefault();
@@ -26,6 +28,9 @@ export default function AuthPage({ title, fields, submitLabel, validate, useSubm
 			setErrors(describeAuthError(error));
 		}
 	}
+
+	// Already logged in (e.g. opened /login from a bookmark): go where they were headed.
+	if (me && !isLoading) return <Navigate to={next} replace />;
 
 	return (
 		<section className={styles.page}>

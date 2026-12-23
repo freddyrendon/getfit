@@ -34,7 +34,7 @@ export default function AuthNav() {
 			<Link to={onAuthPage ? "/login" : withNext("/login", here)} className="button">
 				Log in
 			</Link>
-			<Link to="/signup" className="button button-primary">
+			<Link to={onAuthPage ? "/signup" : withNext("/signup", here)} className="button button-primary">
 				Sign up
 			</Link>
 		</div>
