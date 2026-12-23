@@ -1,0 +1,89 @@
+.back {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--tap);
+	color: var(--text-muted);
+	text-decoration: none;
+	font-weight: 600;
+}
+.meta {
+	margin: 0 0 var(--s2);
+	color: var(--accent);
+	font-weight: 600;
+}
+.meta span {
+	color: var(--text-muted);
+}
+.description {
+	color: var(--text-muted);
+	max-width: 60ch;
+}
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--s2);
+	margin: var(--s4) 0;
+}
+.error {
+	color: var(--danger);
+}
+.items {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: grid;
+	gap: var(--s2);
+}
+.item {
+	display: flex;
+	align-items: center;
+	gap: var(--s3);
+	padding: var(--s3);
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+.number {
+	flex-shrink: 0;
+	width: 28px;
+	height: 28px;
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+	background: var(--surface-2);
+	color: var(--text-muted);
+	font-weight: 700;
+	font-size: 0.875rem;
+}
+.thumb {
+	flex-shrink: 0;
+	width: 64px;
+	border-radius: 8px;
+	overflow: hidden;
+}
+.info {
+	min-width: 0;
+}
+.name {
+	color: var(--text);
+	font-weight: 600;
+	text-decoration: none;
+}
+.name:hover {
+	text-decoration: underline;
+}
+.missing {
+	color: var(--text-muted);
+	font-style: italic;
+}
+.target {
+	margin: var(--s1) 0 0;
+	color: var(--accent);
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+.notes {
+	margin: var(--s1) 0 0;
+	color: var(--text-muted);
+	font-size: 0.875rem;
+}

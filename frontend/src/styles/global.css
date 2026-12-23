@@ -96,3 +96,9 @@ select {
 		animation: none !important;
 	}
 }
+
+.button-danger {
+	background: var(--danger);
+	border-color: var(--danger);
+	color: #1a0505;
+}

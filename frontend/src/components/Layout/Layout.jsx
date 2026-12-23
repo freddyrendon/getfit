@@ -1,12 +1,14 @@
 import { useEffect } from "react";
 import { Link, NavLink, useLocation, useNavigationType } from "react-router";
 
+import { useGetMeQuery } from "../../api/authApi.js";
 import AuthNav from "../AuthNav/AuthNav.jsx";
 import styles from "./Layout.module.css";
 
 export default function Layout({ children }) {
 	const { pathname } = useLocation();
 	const navigationType = useNavigationType();
+	const { data: me } = useGetMeQuery();
 
 	// A new page starts at the top; Back/Forward (POP) keeps the browser's own scroll restore.
 	useEffect(() => {
@@ -26,6 +28,11 @@ export default function Layout({ children }) {
 					<NavLink to="/exercises" className={({ isActive }) => (isActive ? styles.active : undefined)}>
 						Exercises
 					</NavLink>
+					{me && (
+						<NavLink to="/plans" className={({ isActive }) => (isActive ? styles.active : undefined)}>
+							My plans
+						</NavLink>
+					)}
 				</nav>
 				<div className={styles.auth}>
 					<AuthNav />
