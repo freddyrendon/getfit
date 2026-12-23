@@ -1,46 +1,42 @@
-import express from "express";
-const router = express.Router();
+import { Router } from "express";
+
 import Exercise from "../models/Exercise.js";
+import { listQuerySchema, FILTER_VALUES } from "../validation/exercises.js";
+import { fieldErrors } from "../validation/errors.js";
 
+const LIST_FIELDS = "slug name primaryMuscles equipment level category images";
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-router.get("/test", (req, res) => res.json({ msg: "This is the exercise route" }));
+const router = Router();
 
-router.get("/", (req, res) => {
-    Exercise.find()
-        // .sort({ date: -1 }) // sort newest
-        .then(exercise => res.json(exercise))
-        .catch(err => res.status(400).json(err));
-})
+router.get("/", async (req, res) => {
+	const parsed = listQuerySchema.safeParse(req.query);
+	if (!parsed.success) return res.status(400).json({ errors: fieldErrors(parsed.error) });
+	const { muscle, equipment, level, category, q, page, limit } = parsed.data;
 
-router.get("/:id", (req, res) => {
-    // debugger
-    Exercise
-    .findById(req.params.id)
-    .then(exercise => res.json(exercise))
-    .catch(err => res.status(400).json(err));
-})
+	const filter = {};
+	if (muscle) filter.primaryMuscles = muscle;
+	if (equipment) filter.equipment = equipment;
+	if (level) filter.level = level;
+	if (category) filter.category = category;
+	if (q) filter.name = { $regex: escapeRegex(q), $options: "i" };
 
-router.post('/create', (req, res) => {
+	const [items, total] = await Promise.all([
+		Exercise.find(filter, LIST_FIELDS)
+			.sort({ name: 1 })
+			.skip((page - 1) * limit)
+			.limit(limit),
+		Exercise.countDocuments(filter),
+	]);
+	res.json({ items, page, limit, total, totalPages: Math.ceil(total / limit) });
+});
 
-    const newExercise = new Exercise({
-        difficulty: req.body.difficulty,
-        muscle: req.body.muscle,
-        typeOfExercise: req.body.typeOfExercise,
-        description: req.body.description,
-        assisted: req.body.assisted,
-        name: req.body.name,
-        video_id: req.body.video_id,
-        equipment: req.body.equipment
+router.get("/filters", (req, res) => res.json(FILTER_VALUES));
 
-    });
-    newExercise.save()
-        .then(data => res.json(data))
-        .catch(err => console.log(err))
-})
-
-// router.get('/:id', (req, res) => {
-//     Exercise.findById(req.params.id)
-//         .then(exercise => res.json(exercise))
-// })
+router.get("/:slug", async (req, res) => {
+	const exercise = await Exercise.findOne({ slug: req.params.slug });
+	if (!exercise) return res.status(404).json({ error: "Not found" });
+	res.json(exercise);
+});
 
 export default router;
